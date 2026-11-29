@@ -111,6 +111,10 @@ builder.Services.AddScoped<IPatientService, PatientService>();
 
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 
+builder.Services.AddScoped<IMkbService, MkbService>();
+
+builder.Services.AddScoped<IAmbulatoryListService, AmbulatoryListService>();
+
 
 var app = builder.Build();
 

@@ -42,15 +42,23 @@ h6 {
 # Main
 --------------------------------------------------------------*/
 #main {
-  margin-top: 60px;
-  padding: 20px 30px;
-  transition: all 0.3s;
+    margin-top: 60px;
+    margin-left: 300px;
+    padding: 20px 30px;
+    width: calc(100% - 300px);
+    max-width: calc(100% - 300px);
+    min-width: 0;
+    box-sizing: border-box;
+    transition: all 0.3s;
 }
 
 @media (max-width: 1199px) {
-  #main {
-    padding: 20px;
-  }
+    #main {
+        margin-left: 0;
+        width: 100%;
+        max-width: 100%;
+        padding: 20px;
+    }
 }
 
 /*--------------------------------------------------------------
