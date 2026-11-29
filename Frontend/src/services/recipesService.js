@@ -1,44 +1,24 @@
+
 import * as request from "../lib/request";
 
-const baseUrl = 'http://localhost:5001/data/recipes'
+const baseUrl = "/Recipes";
 
 export const getAll = async () => {
+    return await request.get(baseUrl);
+};
 
-    const query = new URLSearchParams({
-        load: `_patientId=_patientId:patients,_doctorId=_doctorId:doctors,_medicamentId=_medicamentId:medicaments`,
-    });
-
-    const result = await request.get(`${baseUrl}?${query}`);
-
-    const data = Object.values(result);
-
-    return data;
+export const getById = async (id) => {
+    return await request.get(`${baseUrl}/${id}`);
 };
 
 export const del = async (id) => {
-    const result = await request.remove(`${baseUrl}/${id}`);
-
-    const data = Object.values(result);
-
-    return data;
+    return await request.remove(`${baseUrl}/${id}`);
 };
 
-export const update = async (id,formData) => {
-    const result = await request.put(`${baseUrl}/${id}`,formData);
-
-    const data = Object.values(result);
-
-    return data;
+export const update = async (id, formData) => {
+    return await request.put(`${baseUrl}/${id}`, formData);
 };
 
 export const create = async (formData) => {
-    const result = await request.post(baseUrl,formData);
-
-    const data = Object.values(result);
-
-    return data;
+    return await request.post(baseUrl, formData);
 };
-
-
-
-

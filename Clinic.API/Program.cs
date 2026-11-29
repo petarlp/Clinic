@@ -115,6 +115,10 @@ builder.Services.AddScoped<IMkbService, MkbService>();
 
 builder.Services.AddScoped<IAmbulatoryListService, AmbulatoryListService>();
 
+builder.Services.AddScoped<IMedicamentService, MedicamentService>();
+
+builder.Services.AddScoped<IRecipeService, RecipeService>();
+
 
 var app = builder.Build();
 

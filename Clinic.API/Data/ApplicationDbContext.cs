@@ -21,6 +21,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<AmbulatoryList> AmbulatoryLists { get; set; }
 
+    public DbSet<Medicament> Medicaments { get; set; }
+
+    public DbSet<Recipe> Recipes { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -44,10 +48,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<AmbulatoryList>()
-        .HasOne(a => a.Patient)
-        .WithMany()
-        .HasForeignKey(a => a.PatientId)
-        .OnDelete(DeleteBehavior.Restrict);
+            .HasOne(a => a.Patient)
+            .WithMany()
+            .HasForeignKey(a => a.PatientId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<AmbulatoryList>()
             .HasOne(a => a.Doctor)
@@ -65,6 +69,30 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(a => a.Owner)
             .WithMany()
             .HasForeignKey(a => a.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Recipe>()
+            .HasOne(r => r.Patient)
+            .WithMany()
+            .HasForeignKey(r => r.PatientId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Recipe>()
+            .HasOne(r => r.Doctor)
+            .WithMany()
+            .HasForeignKey(r => r.DoctorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Recipe>()
+            .HasOne(r => r.Medicament)
+            .WithMany()
+            .HasForeignKey(r => r.MedicamentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Recipe>()
+            .HasOne(r => r.Owner)
+            .WithMany()
+            .HasForeignKey(r => r.OwnerId)
             .OnDelete(DeleteBehavior.Restrict);
 
     }

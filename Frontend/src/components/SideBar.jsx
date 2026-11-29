@@ -69,6 +69,14 @@ export default function SideBar() {
                 </NavLink>
               </li>
 
+
+              <li className="nav-item">
+                <NavLink className="nav-link collapsed" to="/medicaments">
+                    <i className="bi bi-capsule"></i>
+                    <span>Лекарства</span>
+                </NavLink>
+              </li>
+
               <li className="nav-heading">------------------------------------------</li>
 
               <li className="nav-item">
