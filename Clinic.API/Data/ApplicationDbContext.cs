@@ -1,4 +1,5 @@
 ﻿
+using Clinic.API.Models;
 using Clinic.API.Models.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Medicament> Medicaments { get; set; }
 
     public DbSet<Recipe> Recipes { get; set; }
+
+    public DbSet<Schedule> Schedules { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -94,6 +97,28 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .WithMany()
             .HasForeignKey(r => r.OwnerId)
             .OnDelete(DeleteBehavior.Restrict);
+
+
+        builder.Entity<Schedule>()
+            .HasOne(s => s.Patient)
+            .WithMany()
+            .HasForeignKey(s => s.PatientId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Schedule>()
+            .HasOne(s => s.Doctor)
+            .WithMany()
+            .HasForeignKey(s => s.DoctorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Schedule>()
+            .HasOne(s => s.Owner)
+            .WithMany()
+            .HasForeignKey(s => s.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+
+
 
     }
 }

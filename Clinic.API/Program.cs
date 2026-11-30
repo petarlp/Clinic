@@ -119,6 +119,8 @@ builder.Services.AddScoped<IMedicamentService, MedicamentService>();
 
 builder.Services.AddScoped<IRecipeService, RecipeService>();
 
+builder.Services.AddScoped<IScheduleService, ScheduleService>();
+
 
 var app = builder.Build();
 

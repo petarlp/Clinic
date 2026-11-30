@@ -16,3 +16,7 @@ export const update = (id, data) =>
 
 export const del = (id) =>
     request.remove(`${baseUrl}/${id}`);
+
+export const getCount = async () => {
+    return await request.get(`${baseUrl}/count`);
+};
