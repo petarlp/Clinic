@@ -111,5 +111,20 @@ public class AmbulatoryListsController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpGet("count")]
+    public async Task<IActionResult> GetCount()
+    {
+        var ownerId = GetOwnerId();
+
+        if (ownerId == null)
+            return Unauthorized();
+
+        var count = await _service.GetCountAsync(ownerId);
+
+        return Ok(count);
+    }
+
+
 }
 

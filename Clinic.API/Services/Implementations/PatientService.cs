@@ -114,5 +114,13 @@ public class PatientService : IPatientService
             Address = patient.Address
         };
     }
+
+    public async Task<int> CountAsync(string ownerId)
+    {
+        return await _context.Patients
+            .CountAsync(p => p.OwnerId == ownerId);
+    }
+
+
 }
 

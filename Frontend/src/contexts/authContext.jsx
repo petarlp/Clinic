@@ -69,6 +69,8 @@ const loginSubmitHandler = async (values) => {
         localStorage.removeItem('user_id');
     };
 
+    const role = auth.roles?.[0] || localStorage.getItem('user_type');
+
     const values = {
         loginSubmitHandler,
         registerSubmitHandler,
@@ -76,6 +78,8 @@ const loginSubmitHandler = async (values) => {
         username: auth.username || `${auth.firstName || ''} ${auth.lastName || ''}`.trim() || auth.email,
         userId: auth.userId,
         email: auth.email,
+        role,
+        isAdmin: role === "Administrator",
         isAuthenticated: !!auth.accessToken,
     };
 

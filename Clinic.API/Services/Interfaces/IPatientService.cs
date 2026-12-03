@@ -18,5 +18,8 @@ public interface IPatientService
         string ownerId);
 
     Task<bool> DeleteAsync(int id, string ownerId);
+
+    Task<int> CountAsync(string ownerId);
+
 }
 

@@ -23,6 +23,9 @@ import { AuthProvider } from './contexts/authContext';
 import AuthGuard from "./guards/AuthGuard";
 import PdfGenerator from "./components/PdfGenerate";
 
+import AdminGuard from "./guards/AdminGuard";
+import Users from "./pages/Users";
+
 
 function App() {
 
@@ -46,6 +49,7 @@ function App() {
               <Route path="/forus" element={<ForUs />} />
               
               <Route element={<AuthGuard />}>
+
                 <Route path="/dashboard" element={<DashBoard />} />
                 <Route path="/patients" element={<Patients />} />
                 <Route path="/doctors" element={<Doctors />} />
@@ -56,7 +60,13 @@ function App() {
                 <Route path="/shedule" element={<Shedule />} />
                 <Route path="/logout" element={<Logout />} />
                 <Route path="/pdf" element={<PdfGenerator />} />
+
+                <Route element={<AdminGuard />}>
+                    <Route path="/users" element={<Users />} />
+                </Route> 
+
                 <Route path="*" element={<DashBoard />} />
+
               </Route>
             </Routes>
           </div>

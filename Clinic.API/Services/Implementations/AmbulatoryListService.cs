@@ -163,4 +163,10 @@ public class AmbulatoryListService : IAmbulatoryListService
 
         return true;
     }
+
+    public async Task<int> GetCountAsync(string ownerId)
+    {
+        return await _context.AmbulatoryLists
+            .CountAsync(x => x.OwnerId == ownerId);
+    }
 }

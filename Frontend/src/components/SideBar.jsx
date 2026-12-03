@@ -7,8 +7,6 @@ export default function SideBar() {
     
     const [isCollapsed, setIsCollapsed] = useState(true);
 
-    
-    const user_type = localStorage.getItem('user_type');
 
     const handleToggleCollapse = () => {
       
@@ -19,7 +17,7 @@ export default function SideBar() {
       setIsCollapsed(true);
     };
 
-    const { isAuthenticated } = useContext(AuthContext);
+    const { isAuthenticated, isAdmin } = useContext(AuthContext);
 
     if (!isAuthenticated) {
       return null; // If the user is not authenticated, return null (nothing)
@@ -106,7 +104,7 @@ export default function SideBar() {
                 </ul>
               </li> */}
 
-                { user_type=='admin' && <li className="nav-item">
+                { isAdmin && <li className="nav-item">
                   <a
                     className={`nav-link ${isCollapsed ? 'collapsed' : ''}`}
                     data-bs-target="#tables-nav"
@@ -129,12 +127,21 @@ export default function SideBar() {
                         <span>Списък МКБ</span>
                       </NavLink>
                     </li>
+
                     <li>
                       <NavLink to="/medicaments" className="nav-link collapsed">
                         <i className="bi bi-circle"></i>
                         <span>Списък лекарства</span>
                       </NavLink>
                     </li>
+
+                    <li>
+                      <NavLink to="/users" className="nav-link collapsed">
+                          <i className="bi bi-people"></i>
+                          <span>Потребители</span>
+                      </NavLink>
+                    </li>
+
                   </ul>
                 </li>
               }

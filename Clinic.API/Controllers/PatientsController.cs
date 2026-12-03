@@ -109,5 +109,17 @@ public class PatientsController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpGet("count")]
+    public async Task<IActionResult> GetCount()
+    {
+        var ownerId = GetOwnerId();
+
+        if (ownerId == null)
+            return Unauthorized();
+
+        var count = await _patientService.CountAsync(ownerId);
+        return Ok(count);
+    }
 }
 

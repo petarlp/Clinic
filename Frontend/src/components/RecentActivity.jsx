@@ -31,7 +31,7 @@ export default function RecentActivity(){
                             <div className="activite-label">{dateFormatBgHour(slist.date)}</div>
                             <i className='bi bi-circle-fill activity-badge text-success align-self-start'></i>
                             <div className="activity-content">
-                                Преглед {slist._doctorId.name} - {slist.notes}
+                                Преглед {slist.doctorId.name} - {slist.notes}
                             </div>
                         </div>
                     ))}

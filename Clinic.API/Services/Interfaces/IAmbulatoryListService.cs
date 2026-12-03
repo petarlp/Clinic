@@ -16,4 +16,7 @@ public interface IAmbulatoryListService
         int id, UpdateAmbulatoryListRequest request, string ownerId);
 
     Task<bool> DeleteAsync(int id, string ownerId);
+
+    Task<int> GetCountAsync(string ownerId);
+
 }
