@@ -46,7 +46,7 @@ export function Login() {
                                             <p className="text-center small">Въведете данни за вход</p>
                                         </div>
 
-                                        <form className="row g-3 needs-validation" >
+                                        <form className="row g-3 needs-validation" onSubmit={handleSubmitData} >
 
                                             <div className="col-12">
                                                 <label  className="form-label">Потр. име</label>
@@ -63,7 +63,9 @@ export function Login() {
                                             </div>
 
                                             <div className="col-12">
-                                                <button className="btn btn-primary w-100" type="submit" onClick={handleSubmitData}>Вход</button>
+                                                <button className="btn btn-primary w-100" type="submit">
+                                                    Вход
+                                                </button>
                                             </div>
                                             
                                         </form>

@@ -1,10 +1,8 @@
-
 import * as recipesService from "../services/recipesService";
 import { dateFormatBg } from "../services/dateFormatBg";
 import { useEffect, useState } from "react";
 
 import * as medicamentsService from "../services/medicamentsService";
-import * as doctorsService from "../services/doctorsService";
 import * as patientsService from "../services/patientsService";
 
 import CreateEditRecipeModal from "../components/CreateEditRecipeModal";
@@ -14,9 +12,10 @@ import Button from "react-bootstrap/Button";
 import Swal from "sweetalert2";
 
 export default function Recipe() {
+    const isAdmin = localStorage.getItem("user_type") === "Administrator";
+
     const [recipes, setRecipes] = useState([]);
     const [patients, setPatients] = useState([]);
-    const [doctors, setDoctors] = useState([]);
     const [medicaments, setMedicaments] = useState([]);
 
     const [showModal, setShowModal] = useState(false);
@@ -26,7 +25,6 @@ export default function Recipe() {
     const [formData, setFormData] = useState({
         date: "",
         patientId: "",
-        doctorId: "",
         medicamentId: "",
         exec: "",
         medText: "",
@@ -57,17 +55,15 @@ export default function Recipe() {
     useEffect(() => {
         const loadData = async () => {
             try {
-                const [recipesData, patientsData, doctorsData, medicamentsData] =
+                const [recipesData, patientsData, medicamentsData] =
                     await Promise.all([
                         recipesService.getAll(),
                         patientsService.getAll(),
-                        doctorsService.getAll(),
                         medicamentsService.getAll(),
                     ]);
 
                 setRecipes(recipesData);
                 setPatients(patientsData);
-                setDoctors(doctorsData);
                 setMedicaments(medicamentsData);
             } catch (err) {
                 showError(err);
@@ -89,7 +85,6 @@ export default function Recipe() {
         setFormData({
             date: "",
             patientId: "",
-            doctorId: "",
             medicamentId: "",
             exec: "",
             medText: "",
@@ -110,7 +105,6 @@ export default function Recipe() {
         setFormData({
             date: selectedData.date ? new Date(selectedData.date) : "",
             patientId: String(selectedData.patientId),
-            doctorId: String(selectedData.doctorId),
             medicamentId: String(selectedData.medicamentId),
             exec: selectedData.exec,
             medText: selectedData.medText,
@@ -137,7 +131,6 @@ export default function Recipe() {
         const requestData = {
             date: formatDateForApi(formData.date),
             patientId: Number(formData.patientId),
-            doctorId: Number(formData.doctorId),
             medicamentId: Number(formData.medicamentId),
             exec: formData.exec,
             medText: formData.medText,
@@ -199,14 +192,18 @@ export default function Recipe() {
     };
 
     const showPrint = (recip) => {
-        const patient = patients.find(p => p.id === recip.patientId);
-        const doctor = doctors.find(d => d.id === recip.doctorId);
-        const medicament = medicaments.find(m => m.id === recip.medicamentId);
+        const patient = patients.find(
+            p => p.id === recip.patientId
+        );
+
+        const medicament = medicaments.find(
+            m => m.id === recip.medicamentId
+        );
 
         setDataPrint({
             ...recip,
             _patientId: patient || { name: recip.patientName },
-            _doctorId: doctor || { name: recip.doctorName },
+            _doctorId: { name: recip.doctorName },
             _medicamentId: medicament || { name: recip.medicamentName },
             med_text: recip.medText,
         });
@@ -218,6 +215,7 @@ export default function Recipe() {
         <main id="main" className="main">
             <div className="pagetitle">
                 <h1>Рецепти</h1>
+
                 <nav>
                     <ol className="breadcrumb">
                         <li className="breadcrumb-item">Начало</li>
@@ -256,13 +254,16 @@ export default function Recipe() {
                                             <td>{recip.exec}</td>
                                             <td>{recip.medicamentName}</td>
                                             <td>{recip.medText}</td>
+
                                             <td>
-                                                <i
-                                                    className="bi bi-pencil-square edit_but"
-                                                    onClick={() =>
-                                                        editRecord(recip.id, index)
-                                                    }
-                                                />
+                                                {!isAdmin && (
+                                                    <i
+                                                        className="bi bi-pencil-square edit_but"
+                                                        onClick={() =>
+                                                            editRecord(recip.id, index)
+                                                        }
+                                                    />
+                                                )}
 
                                                 <i
                                                     className="bi bi-x-square del_but"
@@ -295,21 +296,24 @@ export default function Recipe() {
                 </div>
             </section>
 
-            <CreateEditRecipeModal
-                showModal={showModal}
-                showm={showm}
-                editIndex={editIndex}
-                formData={formData}
-                setFormData={setFormData}
-                handleAddOrEdit={handleAddOrEdit}
-                patients={patients}
-                doctors={doctors}
-                medicaments={medicaments}
-            />
+            {!isAdmin && (
+                <>
+                    <CreateEditRecipeModal
+                        showModal={showModal}
+                        showm={showm}
+                        editIndex={editIndex}
+                        formData={formData}
+                        setFormData={setFormData}
+                        handleAddOrEdit={handleAddOrEdit}
+                        patients={patients}
+                        medicaments={medicaments}
+                    />
 
-            <Button variant="primary" onClick={addRecipes}>
-                Въведи рецепта
-            </Button>
+                    <Button variant="primary" onClick={addRecipes}>
+                        Въведи рецепта
+                    </Button>
+                </>
+            )}
 
             <PrintRecipeModal
                 showModalRecipe={showModalRecipe}

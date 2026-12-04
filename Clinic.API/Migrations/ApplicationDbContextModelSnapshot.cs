@@ -189,7 +189,8 @@ namespace Clinic.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OwnerId");
+                    b.HasIndex("OwnerId")
+                        .IsUnique();
 
                     b.ToTable("Doctors");
                 });
@@ -532,8 +533,8 @@ namespace Clinic.API.Migrations
             modelBuilder.Entity("Clinic.API.Models.Entities.Doctor", b =>
                 {
                     b.HasOne("Clinic.API.Models.Entities.ApplicationUser", "Owner")
-                        .WithMany()
-                        .HasForeignKey("OwnerId")
+                        .WithOne("Doctor")
+                        .HasForeignKey("Clinic.API.Models.Entities.Doctor", "OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -677,6 +678,8 @@ namespace Clinic.API.Migrations
 
             modelBuilder.Entity("Clinic.API.Models.Entities.ApplicationUser", b =>
                 {
+                    b.Navigation("Doctor");
+
                     b.Navigation("Patients");
                 });
 #pragma warning restore 612, 618

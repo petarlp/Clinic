@@ -4,9 +4,14 @@ namespace Clinic.API.Services.Interfaces;
 
 public interface IRecipeService
 {
-    Task<List<RecipeResponse>> GetAllAsync(string ownerId);
+    Task<List<RecipeResponse>> GetAllAsync(
+        string ownerId,
+        bool isAdmin);
 
-    Task<RecipeResponse?> GetByIdAsync(int id, string ownerId);
+    Task<RecipeResponse?> GetByIdAsync(
+        int id,
+        string ownerId,
+        bool isAdmin);
 
     Task<RecipeResponse?> CreateAsync(
         CreateRecipeRequest request,
@@ -17,5 +22,8 @@ public interface IRecipeService
         UpdateRecipeRequest request,
         string ownerId);
 
-    Task<bool> DeleteAsync(int id, string ownerId);
+    Task<bool> DeleteAsync(
+        int id,
+        string ownerId,
+        bool isAdmin);
 }

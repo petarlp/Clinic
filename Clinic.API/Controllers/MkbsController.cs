@@ -24,6 +24,7 @@ public class MkbsController : ControllerBase
         return User.FindFirstValue(ClaimTypes.NameIdentifier);
     }
 
+    // Всички потребители виждат всички МКБ
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -32,11 +33,12 @@ public class MkbsController : ControllerBase
         if (ownerId == null)
             return Unauthorized();
 
-        var result = await _mkbService.GetAllAsync(ownerId);
+        var result = await _mkbService.GetAllAsync();
 
         return Ok(result);
     }
 
+    // Всички потребители могат да преглеждат всеки запис
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -53,6 +55,8 @@ public class MkbsController : ControllerBase
         return Ok(result);
     }
 
+    // Добавяне само от администратор
+    [Authorize(Roles = "Administrator")]
     [HttpPost]
     public async Task<IActionResult> Create(CreateMkbRequest request)
     {
@@ -63,11 +67,19 @@ public class MkbsController : ControllerBase
 
         var result = await _mkbService.CreateAsync(request, ownerId);
 
-        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = result.Id },
+            result
+        );
     }
 
+    // Редактиране само от администратор
+    [Authorize(Roles = "Administrator")]
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, UpdateMkbRequest request)
+    public async Task<IActionResult> Update(
+        int id,
+        UpdateMkbRequest request)
     {
         var ownerId = GetOwnerId();
 
@@ -82,6 +94,8 @@ public class MkbsController : ControllerBase
         return Ok(result);
     }
 
+    // Изтриване само от администратор
+    [Authorize(Roles = "Administrator")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

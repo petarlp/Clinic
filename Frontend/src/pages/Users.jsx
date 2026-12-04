@@ -1,196 +1,240 @@
-
 import { useEffect, useState } from "react";
 import * as usersService from "../services/usersService";
+import CreateUsersModal from "../components/CreateUsersModal";
+import Button from "react-bootstrap/Button";
+import Table from "react-bootstrap/Table";
+import Spinner from "react-bootstrap/Spinner";
+import Alert from "react-bootstrap/Alert";
 import Swal from "sweetalert2";
+
+const initialFormData = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+    role: "User",
+    uin: "",
+    codSpec: "",
+    address: ""
+};
 
 export default function Users() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [showForm, setShowForm] = useState(false);
+    const [showModal, setShowModal] = useState(false);
+    const [formData, setFormData] = useState(initialFormData);
+    const [editId, setEditId] = useState(null);
+    const [error, setError] = useState("");
 
-    const [formData, setFormData] = useState({
-        firstName: "",
-        lastName: "",
-        email: "",
-        password: "",
-        role: "User"
-    });
-
-    const loadUsers = async () => {
-        try {
-            const result = await usersService.getAll();
-            setUsers(result);
-        } catch (err) {
-            Swal.fire("Грешка", err.message, "error");
-        } finally {
-            setLoading(false);
-        }
-    };
+    const isEdit = editId !== null;
 
     useEffect(() => {
         loadUsers();
     }, []);
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+    const loadUsers = async () => {
+        try {
+            setLoading(true);
+            setError("");
 
-        setFormData(old => ({
-            ...old,
-            [name]: value
-        }));
+            const result = await usersService.getAll();
+            setUsers(Array.isArray(result) ? result : []);
+        } catch (err) {
+            console.error("Грешка при зареждане на потребителите:", err);
+            setError("Възникна грешка при зареждане на потребителите.");
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const resetForm = () => {
+        setFormData({ ...initialFormData });
+        setEditId(null);
+    };
 
+    const handleCloseModal = () => {
+        setShowModal(false);
+        resetForm();
+    };
+
+    const handleAdd = () => {
+        resetForm();
+        setShowModal(true);
+    };
+
+    const handleEdit = (user) => {
+        setEditId(user.id);
+
+        setFormData({
+            firstName: user.firstName || "",
+            lastName: user.lastName || "",
+            email: user.email || "",
+            password: "",
+            role: user.roles?.[0] || "User",
+            uin: user.uin || "",
+            codSpec: user.codSpec || "",
+            address: user.address || ""
+        });
+
+        setShowModal(true);
+    };
+
+    const handleSave = async () => {
         try {
-            await usersService.create(formData);
+            setError("");
 
-            Swal.fire(
-                "Успех",
-                "Потребителят е създаден успешно.",
-                "success"
-            );
+            const payload = {
+                firstName: formData.firstName.trim(),
+                lastName: formData.lastName.trim(),
+                email: formData.email.trim(),
+                role: formData.role,
+                uin: formData.role === "User"
+                    ? formData.uin.trim()
+                    : null,
+                codSpec: formData.role === "User"
+                    ? formData.codSpec.trim()
+                    : null,
+                address: formData.role === "User"
+                    ? formData.address.trim()
+                    : null,
+                ...(formData.password?.trim()
+                    ? { password: formData.password }
+                    : {})
+            };
 
-            setFormData({
-                firstName: "",
-                lastName: "",
-                email: "",
-                password: "",
-                role: "User"
-            });
+            if (isEdit) {
+                await usersService.update(editId, payload);
 
-            setShowForm(false);
+                await Swal.fire({
+                    icon: "success",
+                    title: "Успешна редакция",
+                    text: "Данните на потребителя са обновени.",
+                    confirmButtonText: "Добре"
+                });
+            } else {
+                await usersService.create({
+                    ...payload,
+                    password: formData.password
+                });
+
+                await Swal.fire({
+                    icon: "success",
+                    title: "Успешно създаване",
+                    text: "Потребителят е създаден.",
+                    confirmButtonText: "Добре"
+                });
+            }
+
+            handleCloseModal();
             await loadUsers();
         } catch (err) {
-            Swal.fire(
-                "Грешка",
-                err.message || "Неуспешно създаване на потребител.",
-                "error"
-            );
+            console.error("Грешка при запис на потребител:", err);
+
+            const message =
+                err?.response?.data?.message ||
+                err?.response?.data?.title ||
+                err?.response?.data?.errors?.join?.("\n") ||
+                "Възникна грешка при запис на потребителя.";
+
+            Swal.fire({
+                icon: "error",
+                title: "Грешка",
+                text: message,
+                confirmButtonText: "Затвори"
+            });
         }
     };
 
     return (
-        <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-center mb-4">
-                <h3>Управление на потребители</h3>
+    <main id="main" className="main">
+        <div className="pagetitle">
+            <h1>Потребители</h1>
 
-                <button
-                    className="btn btn-primary"
-                    onClick={() => setShowForm(!showForm)}
-                >
-                    {showForm ? "Отказ" : "Нов потребител"}
-                </button>
-            </div>
+            <nav>
+                <ol className="breadcrumb">
+                    <li className="breadcrumb-item">Начало</li>
+                    <li className="breadcrumb-item active">
+                        Потребители
+                    </li>
+                </ol>
+            </nav>
+        </div>
 
-            {showForm && (
-                <div className="card mb-4">
-                    <div className="card-body">
-                        <h5 className="card-title">Нов потребител</h5>
-
-                        <form onSubmit={handleSubmit}>
-                            <div className="row">
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Име</label>
-                                    <input
-                                        className="form-control"
-                                        name="firstName"
-                                        value={formData.firstName}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
-
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Фамилия</label>
-                                    <input
-                                        className="form-control"
-                                        name="lastName"
-                                        value={formData.lastName}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
-
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Имейл</label>
-                                    <input
-                                        type="email"
-                                        className="form-control"
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
-
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Парола</label>
-                                    <input
-                                        type="password"
-                                        className="form-control"
-                                        name="password"
-                                        value={formData.password}
-                                        onChange={handleChange}
-                                        minLength={6}
-                                        required
-                                    />
-                                </div>
-
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Роля</label>
-                                    <select
-                                        className="form-select"
-                                        name="role"
-                                        value={formData.role}
-                                        onChange={handleChange}
-                                    >
-                                        <option value="User">Потребител</option>
-                                        <option value="Administrator">Администратор</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <button type="submit" className="btn btn-success">
-                                Създай потребител
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            )}
-
+        <section className="section">
             <div className="card">
                 <div className="card-body">
-                    <h5 className="card-title">Регистрирани потребители</h5>
+
+                    <div className="d-flex justify-content-between align-items-center mt-3 mb-3">
+                        <h5 className="card-title mb-0">
+                            Списък с потребители
+                        </h5>
+
+                        <Button
+                            variant="primary"
+                            onClick={handleAdd}
+                        >
+                            <i className="bi bi-plus-circle me-2"></i>
+                            Нов потребител
+                        </Button>
+                    </div>
+
+                    {error && (
+                        <Alert
+                            variant="danger"
+                            dismissible
+                            onClose={() => setError("")}
+                        >
+                            {error}
+                        </Alert>
+                    )}
 
                     {loading ? (
-                        <p>Зареждане...</p>
+                        <div className="text-center p-5">
+                            <Spinner animation="border" />
+                            <div className="mt-2">
+                                Зареждане на потребителите...
+                            </div>
+                        </div>
                     ) : (
                         <div className="table-responsive">
-                            <table className="table table-striped">
+                            <table className="table table-striped table-hover w-100">
                                 <thead>
                                     <tr>
+                                        <th>#</th>
                                         <th>Име</th>
                                         <th>Фамилия</th>
                                         <th>Имейл</th>
                                         <th>Роля</th>
+                                        <th>Действия</th>
                                     </tr>
                                 </thead>
 
                                 <tbody>
-                                    {users.map(user => (
+                                    {users.map((user, index) => (
                                         <tr key={user.id}>
+                                            <td>{index + 1}</td>
                                             <td>{user.firstName}</td>
                                             <td>{user.lastName}</td>
                                             <td>{user.email}</td>
-                                            <td>{user.roles?.join(", ")}</td>
+                                            <td>
+                                                {user.roles?.includes("Administrator")
+                                                    ? "Администратор"
+                                                    : "Лекар"}
+                                            </td>
+                                            <td>
+                                                <i
+                                                    className="bi bi-pencil-square edit_but"
+                                                    title="Редакция"
+                                                    onClick={() => handleEdit(user)}
+                                                    style={{ cursor: "pointer" }}
+                                                />
+                                            </td>
                                         </tr>
                                     ))}
 
                                     {users.length === 0 && (
                                         <tr>
-                                            <td colSpan="4" className="text-center">
+                                            <td colSpan="6" className="text-center">
                                                 Няма регистрирани потребители.
                                             </td>
                                         </tr>
@@ -199,8 +243,19 @@ export default function Users() {
                             </table>
                         </div>
                     )}
+
                 </div>
             </div>
-        </div>
-    );
+        </section>
+
+        <CreateUsersModal
+            showModal={showModal}
+            showm={setShowModal}
+            formData={formData}
+            setFormData={setFormData}
+            handleAdd={handleSave}
+            isEdit={isEdit}
+        />
+    </main>
+);
 }

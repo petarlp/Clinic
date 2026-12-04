@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Clinic.API.Models.DTOs.AmbulatoryLists;
 
@@ -10,9 +9,6 @@ public class UpdateAmbulatoryListRequest
 
     [Required]
     public int PatientId { get; set; }
-
-    [Required]
-    public int DoctorId { get; set; }
 
     [Required]
     public int MkbId { get; set; }
@@ -37,4 +33,3 @@ public class UpdateAmbulatoryListRequest
     [MaxLength(4000)]
     public string Teraphy { get; set; } = string.Empty;
 }
-

@@ -1,4 +1,5 @@
 ﻿
+using System.Reflection.Emit;
 using Clinic.API.Models;
 using Clinic.API.Models.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -36,12 +37,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(p => p.Owner)
             .WithMany(u => u.Patients)
             .HasForeignKey(p => p.OwnerId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.Entity<Doctor>()
-            .HasOne(d => d.Owner)
-            .WithMany()
-            .HasForeignKey(d => d.OwnerId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<Mkb>()
@@ -115,6 +110,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(s => s.Owner)
             .WithMany()
             .HasForeignKey(s => s.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Doctor>()
+            .HasOne(d => d.Owner)
+            .WithOne(u => u.Doctor)
+            .HasForeignKey<Doctor>(d => d.OwnerId)
             .OnDelete(DeleteBehavior.Restrict);
 
 

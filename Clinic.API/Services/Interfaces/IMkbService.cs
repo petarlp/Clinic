@@ -4,7 +4,7 @@ namespace Clinic.API.Services.Interfaces;
 
 public interface IMkbService
 {
-    Task<List<MkbResponse>> GetAllAsync(string ownerId);
+    Task<List<MkbResponse>> GetAllAsync();
 
     Task<MkbResponse?> GetByIdAsync(int id, string ownerId);
 

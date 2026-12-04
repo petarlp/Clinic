@@ -7,5 +7,10 @@ export const getAll = async () => {
 };
 
 export const create = async (data) => {
-    return await request.post(baseUrl, data);
+    return await request.post("/Auth/register", data);
 };
+
+export const update = async (id, data) => {
+    return await request.put(`${baseUrl}/${id}`, data);
+};
+

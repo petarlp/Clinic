@@ -1,13 +1,14 @@
-﻿
-using Clinic.API.Models.DTOs.AmbulatoryLists;
+﻿using Clinic.API.Models.DTOs.AmbulatoryLists;
 
 namespace Clinic.API.Services.Interfaces;
 
 public interface IAmbulatoryListService
 {
-    Task<List<AmbulatoryListResponse>> GetAllAsync(string ownerId);
+    Task<List<AmbulatoryListResponse>> GetAllAsync(
+        string ownerId, bool isAdmin);
 
-    Task<AmbulatoryListResponse?> GetByIdAsync(int id, string ownerId);
+    Task<AmbulatoryListResponse?> GetByIdAsync(
+        int id, string ownerId, bool isAdmin);
 
     Task<AmbulatoryListResponse?> CreateAsync(
         CreateAmbulatoryListRequest request, string ownerId);
@@ -15,8 +16,9 @@ public interface IAmbulatoryListService
     Task<AmbulatoryListResponse?> UpdateAsync(
         int id, UpdateAmbulatoryListRequest request, string ownerId);
 
-    Task<bool> DeleteAsync(int id, string ownerId);
+    Task<bool> DeleteAsync(
+        int id, string ownerId, bool isAdmin);
 
-    Task<int> GetCountAsync(string ownerId);
-
+    Task<int> GetCountAsync(
+        string ownerId, bool isAdmin);
 }

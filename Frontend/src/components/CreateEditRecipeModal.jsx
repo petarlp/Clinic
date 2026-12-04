@@ -1,4 +1,3 @@
-
 import { Button, Form, Modal, Row, Col } from 'react-bootstrap';
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -12,7 +11,6 @@ function CreateEditRecipeModal({
     setFormData,
     handleAddOrEdit,
     patients,
-    doctors,
     medicaments
 }) {
 
@@ -29,7 +27,6 @@ function CreateEditRecipeModal({
         if (
             !formData.date ||
             !formData.patientId ||
-            !formData.doctorId ||
             !formData.medicamentId ||
             !formData.exec?.trim() ||
             !formData.medText?.trim()
@@ -61,7 +58,9 @@ function CreateEditRecipeModal({
                                 <Form.Label>Дата</Form.Label>
                                 <DatePicker
                                     selected={formData.date ? new Date(formData.date) : null}
-                                    onChange={(date) => setFormData({ ...formData, date })}
+                                    onChange={(date) =>
+                                        setFormData({ ...formData, date })
+                                    }
                                     dateFormat="dd/MM/yyyy"
                                     className="form-control"
                                 />
@@ -88,45 +87,22 @@ function CreateEditRecipeModal({
                         </Col>
                     </Row>
 
-                    <Row>
-                        <Col md={6}>
-                            <Form.Group className="mb-3" controlId="doctorId">
-                                <Form.Label>Доктор</Form.Label>
-                                <Form.Control
-                                    as="select"
-                                    id="doctorId"
-                                    value={formData.doctorId || ""}
-                                    onChange={handleInputChange}
-                                >
-                                    <option value="">Избери доктор</option>
-                                    {doctors.map(doctor => (
-                                        <option key={doctor.id} value={doctor.id}>
-                                            {doctor.name}
-                                        </option>
-                                    ))}
-                                </Form.Control>
-                            </Form.Group>
-                        </Col>
-
-                        <Col md={6}>
-                            <Form.Group className="mb-3" controlId="medicamentId">
-                                <Form.Label>Лекарство</Form.Label>
-                                <Form.Control
-                                    as="select"
-                                    id="medicamentId"
-                                    value={formData.medicamentId || ""}
-                                    onChange={handleInputChange}
-                                >
-                                    <option value="">Избери лекарство</option>
-                                    {medicaments.map(med => (
-                                        <option key={med.id} value={med.id}>
-                                            {med.name}
-                                        </option>
-                                    ))}
-                                </Form.Control>
-                            </Form.Group>
-                        </Col>
-                    </Row>
+                    <Form.Group className="mb-3" controlId="medicamentId">
+                        <Form.Label>Лекарство</Form.Label>
+                        <Form.Control
+                            as="select"
+                            id="medicamentId"
+                            value={formData.medicamentId || ""}
+                            onChange={handleInputChange}
+                        >
+                            <option value="">Избери лекарство</option>
+                            {medicaments.map(med => (
+                                <option key={med.id} value={med.id}>
+                                    {med.name}
+                                </option>
+                            ))}
+                        </Form.Control>
+                    </Form.Group>
 
                     <Form.Group className="mb-3" controlId="exec">
                         <Form.Label>Отпускане</Form.Label>

@@ -15,11 +15,18 @@ public class AmbulatoryListService : IAmbulatoryListService
         _context = context;
     }
 
-    private IQueryable<AmbulatoryList> GetQuery(string ownerId)
+    // Администраторът получава всички записи,
+    // лекарят - само собствените.
+    private IQueryable<AmbulatoryList> GetQuery(string ownerId, bool isAdmin)
     {
-        return _context.AmbulatoryLists
-            .AsNoTracking()
-            .Where(a => a.OwnerId == ownerId);
+        var query = _context.AmbulatoryLists.AsNoTracking();
+
+        if (!isAdmin)
+        {
+            query = query.Where(a => a.OwnerId == ownerId);
+        }
+
+        return query;
     }
 
     private static AmbulatoryListResponse MapToResponse(AmbulatoryList a)
@@ -47,9 +54,12 @@ public class AmbulatoryListService : IAmbulatoryListService
         };
     }
 
-    public async Task<List<AmbulatoryListResponse>> GetAllAsync(string ownerId)
+    // GET ALL
+    public async Task<List<AmbulatoryListResponse>> GetAllAsync(
+        string ownerId,
+        bool isAdmin)
     {
-        var records = await GetQuery(ownerId)
+        var records = await GetQuery(ownerId, isAdmin)
             .Include(a => a.Patient)
             .Include(a => a.Doctor)
             .Include(a => a.Mkb)
@@ -59,9 +69,13 @@ public class AmbulatoryListService : IAmbulatoryListService
         return records.Select(MapToResponse).ToList();
     }
 
-    public async Task<AmbulatoryListResponse?> GetByIdAsync(int id, string ownerId)
+    // GET BY ID
+    public async Task<AmbulatoryListResponse?> GetByIdAsync(
+        int id,
+        string ownerId,
+        bool isAdmin)
     {
-        var record = await GetQuery(ownerId)
+        var record = await GetQuery(ownerId, isAdmin)
             .Include(a => a.Patient)
             .Include(a => a.Doctor)
             .Include(a => a.Mkb)
@@ -70,74 +84,110 @@ public class AmbulatoryListService : IAmbulatoryListService
         return record == null ? null : MapToResponse(record);
     }
 
-    private async Task<bool> ReferencesBelongToOwnerAsync(
-        int patientId, int doctorId, int mkbId, string ownerId)
-    {
-        var patientExists = await _context.Patients
-            .AnyAsync(p => p.Id == patientId && p.OwnerId == ownerId);
-
-        var doctorExists = await _context.Doctors
-            .AnyAsync(d => d.Id == doctorId && d.OwnerId == ownerId);
-
-        var mkbExists = await _context.Mkbs
-            .AnyAsync(m => m.Id == mkbId && m.OwnerId == ownerId);
-
-        return patientExists && doctorExists && mkbExists;
-    }
-
+    // CREATE
+    // DoctorId се определя автоматично от текущия потребител.
     public async Task<AmbulatoryListResponse?> CreateAsync(
-        CreateAmbulatoryListRequest request, string ownerId)
+        CreateAmbulatoryListRequest request,
+        string ownerId)
     {
-        var validReferences = await ReferencesBelongToOwnerAsync(
-            request.PatientId,
-            request.DoctorId,
-            request.MkbId,
-            ownerId);
+        // Намираме лекаря, свързан с текущия потребител.
+        var doctor = await _context.Doctors
+            .FirstOrDefaultAsync(d => d.OwnerId == ownerId);
 
-        if (!validReferences)
+        if (doctor == null)
+        {
             return null;
+        }
+
+        // Проверяваме дали пациентът принадлежи на текущия потребител.
+        var patientExists = await _context.Patients
+            .AnyAsync(p =>
+                p.Id == request.PatientId &&
+                p.OwnerId == ownerId);
+
+        if (!patientExists)
+        {
+            return null;
+        }
+
+        // Проверяваме дали МКБ записът съществува.
+        // Тук проверката е само по Id, защото МКБ може да е общ запис,
+        // видим за повече от един потребител.
+        var mkbExists = await _context.Mkbs
+            .AnyAsync(m => m.Id == request.MkbId);
+
+        if (!mkbExists)
+        {
+            return null;
+        }
 
         var record = new AmbulatoryList
         {
             Date = request.Date,
             PatientId = request.PatientId,
-            DoctorId = request.DoctorId,
+
+            // Не използваме DoctorId от заявката!
+            DoctorId = doctor.Id,
+
             MkbId = request.MkbId,
+
             MainDiagnose = request.MainDiagnose.Trim(),
             MedHistory = request.MedHistory.Trim(),
             ObjState = request.ObjState.Trim(),
             MedResearch = request.MedResearch.Trim(),
             Teraphy = request.Teraphy.Trim(),
+
             OwnerId = ownerId
         };
 
         _context.AmbulatoryLists.Add(record);
+
         await _context.SaveChangesAsync();
 
-        return await GetByIdAsync(record.Id, ownerId);
+        return await GetByIdAsync(record.Id, ownerId, false);
     }
 
+    // UPDATE
+    // DoctorId не се променя при редакция.
     public async Task<AmbulatoryListResponse?> UpdateAsync(
-        int id, UpdateAmbulatoryListRequest request, string ownerId)
+        int id,
+        UpdateAmbulatoryListRequest request,
+        string ownerId)
     {
+        // Лекарят може да редактира само собствените си записи.
         var record = await _context.AmbulatoryLists
-            .FirstOrDefaultAsync(a => a.Id == id && a.OwnerId == ownerId);
+            .FirstOrDefaultAsync(a =>
+                a.Id == id &&
+                a.OwnerId == ownerId);
 
         if (record == null)
+        {
             return null;
+        }
 
-        var validReferences = await ReferencesBelongToOwnerAsync(
-            request.PatientId,
-            request.DoctorId,
-            request.MkbId,
-            ownerId);
+        var patientExists = await _context.Patients
+            .AnyAsync(p =>
+                p.Id == request.PatientId &&
+                p.OwnerId == ownerId);
 
-        if (!validReferences)
+        if (!patientExists)
+        {
             return null;
+        }
+
+        var mkbExists = await _context.Mkbs
+            .AnyAsync(m => m.Id == request.MkbId);
+
+        if (!mkbExists)
+        {
+            return null;
+        }
 
         record.Date = request.Date;
         record.PatientId = request.PatientId;
-        record.DoctorId = request.DoctorId;
+
+        // DoctorId остава непроменен!
+
         record.MkbId = request.MkbId;
         record.MainDiagnose = request.MainDiagnose.Trim();
         record.MedHistory = request.MedHistory.Trim();
@@ -147,26 +197,43 @@ public class AmbulatoryListService : IAmbulatoryListService
 
         await _context.SaveChangesAsync();
 
-        return await GetByIdAsync(record.Id, ownerId);
+        return await GetByIdAsync(record.Id, ownerId, false);
     }
 
-    public async Task<bool> DeleteAsync(int id, string ownerId)
+    // DELETE
+    // Администраторът може да изтрие всеки запис.
+    // Лекарят може да изтрие само собствените си записи.
+    public async Task<bool> DeleteAsync(
+        int id,
+        string ownerId,
+        bool isAdmin)
     {
-        var record = await _context.AmbulatoryLists
-            .FirstOrDefaultAsync(a => a.Id == id && a.OwnerId == ownerId);
+        IQueryable<AmbulatoryList> query = _context.AmbulatoryLists;
+
+        if (!isAdmin)
+        {
+            query = query.Where(a => a.OwnerId == ownerId);
+        }
+
+        var record = await query.FirstOrDefaultAsync(a => a.Id == id);
 
         if (record == null)
+        {
             return false;
+        }
 
         _context.AmbulatoryLists.Remove(record);
+
         await _context.SaveChangesAsync();
 
         return true;
     }
 
-    public async Task<int> GetCountAsync(string ownerId)
+    // COUNT
+    public async Task<int> GetCountAsync(
+        string ownerId,
+        bool isAdmin)
     {
-        return await _context.AmbulatoryLists
-            .CountAsync(x => x.OwnerId == ownerId);
+        return await GetQuery(ownerId, isAdmin).CountAsync();
     }
 }

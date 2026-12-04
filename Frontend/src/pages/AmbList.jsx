@@ -1,8 +1,6 @@
-
 import { useEffect, useState } from "react";
 import * as alistsService from "../services/alistsService";
 import * as mkbService from "../services/mkbService";
-import * as doctorsService from "../services/doctorsService";
 import * as patientsService from "../services/patientsService";
 
 import { dateFormatBg } from "../services/dateFormatBg";
@@ -12,10 +10,11 @@ import Button from "react-bootstrap/Button";
 import Table from "react-bootstrap/Table";
 import Swal from "sweetalert2";
 
+const isAdmin = localStorage.getItem("user_type") === "Administrator";
+
 export default function AmbList() {
     const [alists, setAlists] = useState([]);
     const [patients, setPatients] = useState([]);
-    const [doctors, setDoctors] = useState([]);
     const [mkbs, setMkbs] = useState([]);
 
     const [showModal, setShowModal] = useState(false);
@@ -24,7 +23,6 @@ export default function AmbList() {
     const emptyForm = {
         date: "",
         patientId: "",
-        doctorId: "",
         mkbId: "",
         mainDiagnose: "",
         medHistory: "",
@@ -37,17 +35,15 @@ export default function AmbList() {
 
     const loadData = async () => {
         try {
-            const [alistsResult, patientsResult, doctorsResult, mkbsResult] =
+            const [alistsResult, patientsResult, mkbsResult] =
                 await Promise.all([
                     alistsService.getAll(),
                     patientsService.getAll(),
-                    doctorsService.getAll(),
                     mkbService.getAll(),
                 ]);
 
             setAlists(alistsResult);
             setPatients(patientsResult);
-            setDoctors(doctorsResult);
             setMkbs(mkbsResult);
         } catch (error) {
             console.error("LOAD AMBULATORY LISTS ERROR:", error);
@@ -76,7 +72,6 @@ export default function AmbList() {
         setFormData({
             date: alist.date ? alist.date.substring(0, 10) : "",
             patientId: String(alist.patientId),
-            doctorId: String(alist.doctorId),
             mkbId: String(alist.mkbId),
             mainDiagnose: alist.mainDiagnose || "",
             medHistory: alist.medHistory || "",
@@ -93,7 +88,6 @@ export default function AmbList() {
             const data = {
                 ...formData,
                 patientId: Number(formData.patientId),
-                doctorId: Number(formData.doctorId),
                 mkbId: Number(formData.mkbId),
             };
 
@@ -231,14 +225,16 @@ export default function AmbList() {
                                         <td>{alist.medResearch}</td>
                                         <td>{alist.teraphy}</td>
                                         <td>
-                                            <Button
-                                                variant="warning"
-                                                size="sm"
-                                                className="me-2"
-                                                onClick={() => handleEdit(alist)}
-                                            >
-                                                Редакция
-                                            </Button>
+                                            {!isAdmin && (
+                                                <Button
+                                                    variant="warning"
+                                                    size="sm"
+                                                    className="me-2"
+                                                    onClick={() => handleEdit(alist)}
+                                                >
+                                                    Редакция
+                                                </Button>
+                                            )}
 
                                             <Button
                                                 variant="danger"
@@ -261,9 +257,12 @@ export default function AmbList() {
                             </tbody>
                         </Table>
 
-                        <Button variant="primary" onClick={handleAdd}>
-                            Добави амбулаторен лист
-                        </Button>
+
+                        {!isAdmin && (
+                            <Button variant="primary" onClick={handleAdd}>
+                                Добави амбулаторен лист
+                            </Button>
+                        )}
 
                         <CreateEditAlistsModal
                             showModal={showModal}
@@ -273,7 +272,6 @@ export default function AmbList() {
                             setFormData={setFormData}
                             handleAddOrEdit={handleAddOrEdit}
                             patients={patients}
-                            doctors={doctors}
                             mkbs={mkbs}
                         />
 

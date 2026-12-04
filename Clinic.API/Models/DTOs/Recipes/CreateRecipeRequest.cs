@@ -10,8 +10,6 @@ public class CreateRecipeRequest
     [Required]
     public int PatientId { get; set; }
 
-    [Required]
-    public int DoctorId { get; set; }
 
     [Required]
     public int MedicamentId { get; set; }

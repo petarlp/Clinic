@@ -23,6 +23,11 @@ public class AmbulatoryListsController : ControllerBase
         return User.FindFirstValue(ClaimTypes.NameIdentifier);
     }
 
+    private bool IsAdmin()
+    {
+        return User.IsInRole("Administrator");
+    }
+
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -31,7 +36,7 @@ public class AmbulatoryListsController : ControllerBase
         if (ownerId == null)
             return Unauthorized();
 
-        var result = await _service.GetAllAsync(ownerId);
+        var result = await _service.GetAllAsync(ownerId, IsAdmin());
 
         return Ok(result);
     }
@@ -44,7 +49,8 @@ public class AmbulatoryListsController : ControllerBase
         if (ownerId == null)
             return Unauthorized();
 
-        var result = await _service.GetByIdAsync(id, ownerId);
+        var result = await _service.GetByIdAsync(
+            id, ownerId, IsAdmin());
 
         if (result == null)
             return NotFound();
@@ -53,6 +59,7 @@ public class AmbulatoryListsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "User")]
     public async Task<IActionResult> Create(
         CreateAmbulatoryListRequest request)
     {
@@ -66,7 +73,7 @@ public class AmbulatoryListsController : ControllerBase
         if (result == null)
             return BadRequest(new
             {
-                message = "Избраният пациент, лекар или МКБ запис не съществува или не принадлежи на текущия потребител."
+                message = "Не е намерен лекар за текущия потребител или избраните пациент и МКБ са невалидни."
             });
 
         return CreatedAtAction(
@@ -76,6 +83,7 @@ public class AmbulatoryListsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "User")]
     public async Task<IActionResult> Update(
         int id,
         UpdateAmbulatoryListRequest request)
@@ -88,9 +96,9 @@ public class AmbulatoryListsController : ControllerBase
         var result = await _service.UpdateAsync(id, request, ownerId);
 
         if (result == null)
-            return BadRequest(new
+            return NotFound(new
             {
-                message = "Записът не съществува или избраните свързани записи са невалидни."
+                message = "Записът не съществува или не принадлежи на текущия лекар."
             });
 
         return Ok(result);
@@ -104,7 +112,8 @@ public class AmbulatoryListsController : ControllerBase
         if (ownerId == null)
             return Unauthorized();
 
-        var deleted = await _service.DeleteAsync(id, ownerId);
+        var deleted = await _service.DeleteAsync(
+            id, ownerId, IsAdmin());
 
         if (!deleted)
             return NotFound();
@@ -120,11 +129,8 @@ public class AmbulatoryListsController : ControllerBase
         if (ownerId == null)
             return Unauthorized();
 
-        var count = await _service.GetCountAsync(ownerId);
+        var count = await _service.GetCountAsync(ownerId, IsAdmin());
 
         return Ok(count);
     }
-
-
 }
-

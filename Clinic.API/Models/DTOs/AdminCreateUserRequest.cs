@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Clinic.API.Models.DTOs;
 
@@ -23,4 +22,10 @@ public class AdminCreateUserRequest
 
     [Required]
     public string Role { get; set; } = "User";
+
+    public string? Uin { get; set; }
+
+    public string? CodSpec { get; set; }
+
+    public string? Address { get; set; }
 }

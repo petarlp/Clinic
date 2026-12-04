@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 
 namespace Clinic.API.Models.DTOs;
@@ -20,4 +19,13 @@ public class RegisterRequest
     [Required]
     [MinLength(6)]
     public string Password { get; set; } = string.Empty;
+
+    [Required]
+    public string Role { get; set; } = "User";
+
+    public string? Uin { get; set; }
+
+    public string? CodSpec { get; set; }
+
+    public string? Address { get; set; }
 }

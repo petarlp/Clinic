@@ -12,9 +12,6 @@ public class CreateAmbulatoryListRequest
     public int PatientId { get; set; }
 
     [Required]
-    public int DoctorId { get; set; }
-
-    [Required]
     public int MkbId { get; set; }
 
     [Required]

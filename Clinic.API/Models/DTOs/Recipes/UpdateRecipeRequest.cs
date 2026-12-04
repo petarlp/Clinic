@@ -11,9 +11,6 @@ public class UpdateRecipeRequest
     public int PatientId { get; set; }
 
     [Required]
-    public int DoctorId { get; set; }
-
-    [Required]
     public int MedicamentId { get; set; }
 
     [Required, MaxLength(50)]

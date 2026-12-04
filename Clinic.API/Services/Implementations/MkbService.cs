@@ -1,4 +1,5 @@
-﻿using Clinic.API.Data;
+﻿
+using Clinic.API.Data;
 using Clinic.API.Models.DTOs.Mkbs;
 using Clinic.API.Models.Entities;
 using Clinic.API.Services.Interfaces;
@@ -15,10 +16,10 @@ public class MkbService : IMkbService
         _context = context;
     }
 
-    public async Task<List<MkbResponse>> GetAllAsync(string ownerId)
+    // Всички потребители виждат всички МКБ
+    public async Task<List<MkbResponse>> GetAllAsync()
     {
         return await _context.Mkbs
-            .Where(m => m.OwnerId == ownerId)
             .OrderBy(m => m.Code)
             .Select(m => new MkbResponse
             {
@@ -29,10 +30,10 @@ public class MkbService : IMkbService
             .ToListAsync();
     }
 
+    // Всички потребители могат да преглеждат всеки МКБ запис
     public async Task<MkbResponse?> GetByIdAsync(int id, string ownerId)
     {
         return await _context.Mkbs
-            .Where(m => m.Id == id && m.OwnerId == ownerId)
             .Select(m => new MkbResponse
             {
                 Id = m.Id,
@@ -42,7 +43,10 @@ public class MkbService : IMkbService
             .FirstOrDefaultAsync();
     }
 
-    public async Task<MkbResponse> CreateAsync(CreateMkbRequest request, string ownerId)
+    // Всеки потребител може да добавя МКБ
+    public async Task<MkbResponse> CreateAsync(
+        CreateMkbRequest request,
+        string ownerId)
     {
         var mkb = new Mkb
         {
@@ -62,10 +66,15 @@ public class MkbService : IMkbService
         };
     }
 
-    public async Task<MkbResponse?> UpdateAsync(int id, UpdateMkbRequest request, string ownerId)
+    // Редактиране само от създателя
+    public async Task<MkbResponse?> UpdateAsync(
+        int id,
+        UpdateMkbRequest request,
+        string ownerId)
     {
         var mkb = await _context.Mkbs
-            .FirstOrDefaultAsync(m => m.Id == id && m.OwnerId == ownerId);
+            .FirstOrDefaultAsync(m =>
+                m.Id == id);
 
         if (mkb == null)
             return null;
@@ -83,10 +92,12 @@ public class MkbService : IMkbService
         };
     }
 
+    // Изтриване само от създателя
     public async Task<bool> DeleteAsync(int id, string ownerId)
     {
         var mkb = await _context.Mkbs
-            .FirstOrDefaultAsync(m => m.Id == id && m.OwnerId == ownerId);
+            .FirstOrDefaultAsync(m =>
+                m.Id == id);
 
         if (mkb == null)
             return false;

@@ -36,7 +36,6 @@ function CreateEditAlistsModal({
     setFormData,
     handleAddOrEdit,
     patients,
-    doctors,
     mkbs
 }) {
 
@@ -57,7 +56,6 @@ function CreateEditAlistsModal({
         const requiredFields = [
             'date',
             'patientId',
-            'doctorId',
             'mkbId',
             'mainDiagnose',
             'medHistory',
@@ -144,27 +142,7 @@ function CreateEditAlistsModal({
                     </Row>
 
                     <Row>
-                        <Col md={6}>
-                            <Form.Group className="mb-3" controlId="doctorId">
-                                <Form.Label>Доктор</Form.Label>
-
-                                <Form.Select
-                                    value={formData.doctorId}
-                                    onChange={handleInputChange}
-                                >
-                                    <option value="">Избери доктор</option>
-
-                                    {doctors.map((doctor) => (
-                                        <option
-                                            key={doctor.id}
-                                            value={doctor.id}
-                                        >
-                                            {doctor.name}
-                                        </option>
-                                    ))}
-                                </Form.Select>
-                            </Form.Group>
-                        </Col>
+                        
 
                         <Col md={6}>
                             <Form.Group className="mb-3" controlId="mkbId">
