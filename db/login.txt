@@ -1,0 +1,4 @@
+admin@clc.bg / Test1234! - роля админ
+adm2@clc.bg / Test1234! - роля админ
+skolev@clc.bg / Test1234! - роля доктор
+mm@clc.bg / Test1234! - роля доктор
