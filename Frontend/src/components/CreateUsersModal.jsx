@@ -83,14 +83,11 @@ export default function CreateUsersModal({
 
                     <hr />
 
-                    <h6 className="mb-3">
-                        {isEdit ? "Смяна на парола" : "Парола"}
-                    </h6>
 
                     <Form.Group className="mb-3">
                         <Form.Label>
                             {isEdit
-                                ? "Нова парола (по желание)"
+                                ? "Нова парола (остави празно , ако не жалеш промяна)"
                                 : "Парола"}
                         </Form.Label>
 
@@ -102,19 +99,15 @@ export default function CreateUsersModal({
                             minLength={6}
                             required={!isEdit}
                             autoComplete="new-password"
-                            placeholder={
-                                isEdit
-                                    ? "Остави празно, ако не искаш смяна"
-                                    : "Въведи парола"
-                            }
+                            
                         />
 
-                        {isEdit && (
+                        {/* {isEdit && (
                             <Form.Text className="text-muted">
                                 Ако не въведеш нова парола,
                                 текущата ще остане непроменена.
                             </Form.Text>
-                        )}
+                        )} */}
                     </Form.Group>
 
                     <hr />

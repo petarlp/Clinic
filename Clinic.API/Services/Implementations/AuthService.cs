@@ -41,13 +41,13 @@ public class AuthService : IAuthService
 
         var role = request.Role?.Trim();
 
-        Console.WriteLine("========== REGISTER DEBUG ==========");
-        Console.WriteLine($"Email: {request.Email}");
-        Console.WriteLine($"Role: {role}");
-        Console.WriteLine($"UIN: {request.Uin}");
-        Console.WriteLine($"CodSpec: {request.CodSpec}");
-        Console.WriteLine($"Address: {request.Address}");
-        Console.WriteLine("====================================");
+        //Console.WriteLine("========== REGISTER DEBUG ==========");
+        //Console.WriteLine($"Email: {request.Email}");
+        //Console.WriteLine($"Role: {role}");
+        //Console.WriteLine($"UIN: {request.Uin}");
+        //Console.WriteLine($"CodSpec: {request.CodSpec}");
+        //Console.WriteLine($"Address: {request.Address}");
+        //Console.WriteLine("====================================");
 
         if (role != "User" && role != "Administrator")
         {
@@ -66,7 +66,7 @@ public class AuthService : IAuthService
                     "За лекар са задължителни УИН, специалност и адрес.");
             }
 
-            Console.WriteLine("CREATING DOCTOR...");
+            //Console.WriteLine("CREATING DOCTOR...");
 
             var uin = request.Uin.Trim();
 

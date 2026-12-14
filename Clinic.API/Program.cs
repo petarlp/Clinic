@@ -127,6 +127,8 @@ var app = builder.Build();
 // Seed Identity roles
 await IdentitySeeder.SeedAsync(app.Services);
 
+await ClinicDataSeeder.SeedAsync(app.Services);
+
 // Middleware
 if (app.Environment.IsDevelopment())
 {

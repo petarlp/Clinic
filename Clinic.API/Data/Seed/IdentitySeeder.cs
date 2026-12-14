@@ -11,19 +11,23 @@ public static class IdentitySeeder
     {
         using var scope = services.CreateScope();
 
-        var serviceProvider = scope.ServiceProvider;
+        var provider = scope.ServiceProvider;
 
-        var roleManager = serviceProvider
-            .GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager =
+            provider.GetRequiredService<UserManager<ApplicationUser>>();
 
-        var userManager = serviceProvider
-            .GetRequiredService<UserManager<ApplicationUser>>();
+        var roleManager =
+            provider.GetRequiredService<RoleManager<IdentityRole>>();
 
-        var configuration = serviceProvider
-            .GetRequiredService<IConfiguration>();
+        var configuration =
+            provider.GetRequiredService<IConfiguration>();
 
         // Създаване на ролите
-        string[] roles = { "Administrator", "User" };
+        string[] roles =
+        {
+            "Administrator",
+            "User"
+        };
 
         foreach (var role in roles)
         {
@@ -33,12 +37,16 @@ public static class IdentitySeeder
                     new IdentityRole(role));
 
                 if (!roleResult.Succeeded)
-                    throw new Exception(string.Join(", ",
-                        roleResult.Errors.Select(e => e.Description)));
+                {
+                    throw new Exception(
+                        $"Неуспешно създаване на роля {role}: " +
+                        string.Join("; ",
+                            roleResult.Errors.Select(e => e.Description)));
+                }
             }
         }
 
-        // Данни за първоначалния администратор
+        // Данни за администратора от конфигурацията
         var email = configuration["AdminSeed:Email"];
         var password = configuration["AdminSeed:Password"];
         var firstName = configuration["AdminSeed:FirstName"];
@@ -48,42 +56,82 @@ public static class IdentitySeeder
             string.IsNullOrWhiteSpace(password))
         {
             throw new Exception(
-                "Липсват AdminSeed:Email или AdminSeed:Password настройки.");
+                "Липсват AdminSeed:Email или AdminSeed:Password в конфигурацията.");
         }
 
         var admin = await userManager.FindByEmailAsync(email);
 
-        // Създаване на администратора, ако не съществува
         if (admin == null)
         {
+            // Създаване на администратор
             admin = new ApplicationUser
             {
                 UserName = email,
                 Email = email,
                 EmailConfirmed = true,
-                FirstName = firstName,
-                LastName = lastName
+                FirstName = firstName ?? "Администратор",
+                LastName = lastName ?? "Системен"
             };
 
-            var result = await userManager.CreateAsync(admin, password);
+            var createResult = await userManager.CreateAsync(
+                admin,
+                password);
 
-            if (!result.Succeeded)
+            if (!createResult.Succeeded)
             {
-                throw new Exception(string.Join(", ",
-                    result.Errors.Select(e => e.Description)));
+                throw new Exception(
+                    "Грешка при създаване на администратора: " +
+                    string.Join("; ",
+                        createResult.Errors.Select(e => e.Description)));
             }
+
+            Console.WriteLine("ADMIN USER CREATED");
+        }
+        else
+        {
+            // ВРЕМЕННО: еднократно нулиране на паролата
+            var resetToken =
+                await userManager.GeneratePasswordResetTokenAsync(admin);
+
+            var resetResult = await userManager.ResetPasswordAsync(
+                admin,
+                resetToken,
+                password);
+
+
+            
+
+            Console.WriteLine($"ADMIN EMAIL: {email}");
+            Console.WriteLine($"ADMIN PASSWORD FROM CONFIG: {password}");
+
+            if (!resetResult.Succeeded)
+            {
+                throw new Exception(
+                    "Грешка при промяна на администраторската парола: " +
+                    string.Join("; ",
+                        resetResult.Errors.Select(e => e.Description)));
+            }
+
+            var passwordIsValid =
+                await userManager.CheckPasswordAsync(admin, password);
+
+            Console.WriteLine(
+                $"ADMIN PASSWORD RESET SUCCESS: {passwordIsValid}");
         }
 
-        // Гарантираме, че потребителят има Administrator роля
+        // Гарантиране на ролята Administrator
         if (!await userManager.IsInRoleAsync(admin, "Administrator"))
         {
-            var result = await userManager.AddToRoleAsync(
-                admin, "Administrator");
+            var roleResult = await userManager.AddToRoleAsync(
+                admin,
+                "Administrator");
 
-            if (!result.Succeeded)
+            if (!roleResult.Succeeded)
             {
-                throw new Exception(string.Join(", ",
-                    result.Errors.Select(e => e.Description)));
+                throw new Exception(
+                    "Грешка при присвояване на Administrator: " +
+                    string.Join("; ",
+                        roleResult.Errors.Select(e => e.Description)));
             }
         }
     }
