@@ -28,10 +28,6 @@ public class MkbsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var ownerId = GetOwnerId();
-
-        if (ownerId == null)
-            return Unauthorized();
 
         var result = await _mkbService.GetAllAsync();
 

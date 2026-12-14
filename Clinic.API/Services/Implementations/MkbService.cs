@@ -30,10 +30,10 @@ public class MkbService : IMkbService
             .ToListAsync();
     }
 
-    // Всички потребители могат да преглеждат всеки МКБ запис
     public async Task<MkbResponse?> GetByIdAsync(int id, string ownerId)
     {
         return await _context.Mkbs
+            .Where(m => m.Id == id)
             .Select(m => new MkbResponse
             {
                 Id = m.Id,
@@ -42,6 +42,7 @@ public class MkbService : IMkbService
             })
             .FirstOrDefaultAsync();
     }
+
 
     // Всеки потребител може да добавя МКБ
     public async Task<MkbResponse> CreateAsync(
