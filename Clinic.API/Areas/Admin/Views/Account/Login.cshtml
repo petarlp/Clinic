@@ -2,41 +2,193 @@
 
 @{
     ViewData["Title"] = "Администраторски вход";
+    Layout = null;
 }
 
-<h2>Администраторски вход</h2>
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clinic - Администраторски вход</title>
 
-<form action="/Admin/Account/Login" method="post">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-    @Html.AntiForgeryToken()
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #172554, #2563eb, #38bdf8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
 
-    @if (ViewData.ModelState.ErrorCount > 0)
-    {
-        <div style="color:red">
-            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-            {
-                <p>@error.ErrorMessage</p>
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 42px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+        }
+
+        .logo {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 20px;
+            border-radius: 20px;
+            background: #2563eb;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 38px;
+            font-weight: bold;
+        }
+
+        h1 {
+            text-align: center;
+            color: #172554;
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin: 8px 0 32px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            height: 49px;
+            padding: 0 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+            input:focus {
+                border-color: #2563eb;
+                box-shadow: 0 0 0 3px rgba(37,99,235,.15);
             }
+
+        button {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+            button:hover {
+                background: #1d4ed8;
+            }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 28px;
+        }
+
+        @@media (max-width: 480px) {
+            .login-container {
+                padding: 30px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">C</div>
+
+        <h1>Clinic</h1>
+        <p class="subtitle">Административен панел</p>
+
+        <form action="/Admin/Account/Login" method="post">
+
+            @Html.AntiForgeryToken()
+
+            @if (ViewData.ModelState.ErrorCount > 0)
+            {
+                <div class="error">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <div class="form-group">
+                <label for="Email">Имейл адрес</label>
+
+                <input type="email"
+                       id="Email"
+                       name="Email"
+                       value="@Model?.Email"
+                       placeholder=""
+                       autocomplete="username"
+                       required />
+            </div>
+
+            <div class="form-group">
+                <label for="Password">Парола</label>
+
+                <input type="password"
+                       id="Password"
+                       name="Password"
+                       placeholder="Въведете парола"
+                       autocomplete="current-password"
+                       required />
+            </div>
+
+            <button type="submit">
+                Вход в администрацията
+            </button>
+
+        </form>
+
+        <div class="footer">
+            Clinic Management System
         </div>
-    }
 
-    <div>
-        <label for="Email">Имейл</label>
-        <input type="email"
-               id="Email"
-               name="Email"
-               value="@Model?.Email"
-               required />
     </div>
 
-    <div>
-        <label for="Password">Парола</label>
-        <input type="password"
-               id="Password"
-               name="Password"
-               required />
-    </div>
-
-    <button type="submit">Вход</button>
-
-</form>
+</body>
+</html>

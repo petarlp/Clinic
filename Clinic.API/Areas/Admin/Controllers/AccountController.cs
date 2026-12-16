@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace Clinic.API.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[AllowAnonymous]
 public class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
@@ -21,34 +20,37 @@ public class AccountController : Controller
         _userManager = userManager;
     }
 
+    // GET: /Admin/Account/Login
     [HttpGet]
+    [AllowAnonymous]
     public IActionResult Login()
     {
-        return View();
+        if (User.Identity?.IsAuthenticated == true &&
+            User.IsInRole("Administrator"))
+        {
+            return RedirectToAction(
+                "Index",
+                "Dashboard",
+                new { area = "Admin" });
+        }
+
+        return View(new AdminLoginViewModel());
     }
 
-
+    // POST: /Admin/Account/Login
     [HttpPost]
+    [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(AdminLoginViewModel model)
     {
-        Console.WriteLine("=== ADMIN LOGIN POST ===");
-        Console.WriteLine($"Email: {model.Email}");
-
         if (!ModelState.IsValid)
-        {
-            Console.WriteLine("MODEL INVALID");
-
             return View(model);
-        }
 
         var user = await _userManager.FindByEmailAsync(
             model.Email.Trim());
 
         if (user == null)
         {
-            Console.WriteLine("USER NOT FOUND");
-
             ModelState.AddModelError(
                 "",
                 "Невалиден имейл или парола.");
@@ -56,12 +58,24 @@ public class AccountController : Controller
             return View(model);
         }
 
+        // Проверка за заключен акаунт
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            ModelState.AddModelError(
+                "",
+                "Акаунтът е временно заключен. Опитайте по-късно.");
+
+            return View(model);
+        }
+
+        // Проверка на паролата
         var validPassword = await _userManager.CheckPasswordAsync(
-            user, model.Password);
+            user,
+            model.Password);
 
         if (!validPassword)
         {
-            Console.WriteLine("INVALID PASSWORD");
+            await _userManager.AccessFailedAsync(user);
 
             ModelState.AddModelError(
                 "",
@@ -70,13 +84,13 @@ public class AccountController : Controller
             return View(model);
         }
 
+        // Проверка за администраторска роля
         var isAdmin = await _userManager.IsInRoleAsync(
-            user, "Administrator");
+            user,
+            "Administrator");
 
         if (!isAdmin)
         {
-            Console.WriteLine("USER IS NOT ADMIN");
-
             ModelState.AddModelError(
                 "",
                 "Нямате администраторски достъп.");
@@ -84,15 +98,19 @@ public class AccountController : Controller
             return View(model);
         }
 
-        Console.WriteLine("LOGIN SUCCESS");
+        // Нулиране на броя неуспешни опити
+        await _userManager.ResetAccessFailedCountAsync(user);
 
+        // Създаване на Claims
         var claims = new List<Claim>
-    {
-        new Claim(ClaimTypes.NameIdentifier, user.Id),
-        new Claim(ClaimTypes.Name, user.UserName ?? user.Email ?? ""),
-        new Claim(ClaimTypes.Email, user.Email ?? ""),
-        new Claim(ClaimTypes.Role, "Administrator")
-    };
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id),
+            new Claim(
+                ClaimTypes.Name,
+                user.UserName ?? user.Email ?? ""),
+            new Claim(ClaimTypes.Email, user.Email ?? ""),
+            new Claim(ClaimTypes.Role, "Administrator")
+        };
 
         var identity = new ClaimsIdentity(
             claims,
@@ -100,13 +118,15 @@ public class AccountController : Controller
 
         var principal = new ClaimsPrincipal(identity);
 
+        // Вход чрез MVC Cookie
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             principal,
             new AuthenticationProperties
             {
                 IsPersistent = true,
-                ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
+                ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8),
+                AllowRefresh = true
             });
 
         return RedirectToAction(
@@ -115,17 +135,27 @@ public class AccountController : Controller
             new { area = "Admin" });
     }
 
-
-    [HttpGet]
+    // POST: /Admin/Account/Logout
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(
+        AuthenticationSchemes =
+            CookieAuthenticationDefaults.AuthenticationScheme,
+        Roles = "Administrator")]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(
             CookieAuthenticationDefaults.AuthenticationScheme);
 
-        return RedirectToAction("Login");
+        return RedirectToAction(
+            "Login",
+            "Account",
+            new { area = "Admin" });
     }
 
+    // GET: /Admin/Account/AccessDenied
     [HttpGet]
+    [AllowAnonymous]
     public IActionResult AccessDenied()
     {
         return View();
