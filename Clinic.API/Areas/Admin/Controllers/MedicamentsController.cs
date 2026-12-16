@@ -1,10 +1,13 @@
-﻿using Clinic.API.Models.DTOs.Medicaments;
+﻿
+using Clinic.API.Models.DTOs.Medicaments;
 using Clinic.API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
-namespace Clinic.API.Controllers;
+namespace Clinic.API.Areas.Admin.Controllers;
 
+[Area("Admin")]
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
@@ -17,6 +20,7 @@ public class MedicamentsController : ControllerBase
         _medicamentService = medicamentService;
     }
 
+    // Всички автентикирани потребители могат да преглеждат.
     [HttpGet]
     public async Task<ActionResult<List<MedicamentResponse>>> GetAll()
     {
@@ -34,7 +38,9 @@ public class MedicamentsController : ControllerBase
         return Ok(medicament);
     }
 
+    // Само Administrator може да добавя.
     [HttpPost]
+    [Authorize(Roles = "Administrator")]
     public async Task<ActionResult<MedicamentResponse>> Create(
         CreateMedicamentRequest request)
     {
@@ -46,7 +52,9 @@ public class MedicamentsController : ControllerBase
             medicament);
     }
 
+    // Само Administrator може да редактира.
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Administrator")]
     public async Task<ActionResult<MedicamentResponse>> Update(
         int id,
         UpdateMedicamentRequest request)
@@ -59,7 +67,9 @@ public class MedicamentsController : ControllerBase
         return Ok(medicament);
     }
 
+    // Само Administrator може да изтрива.
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> Delete(int id)
     {
         try
@@ -71,7 +81,7 @@ public class MedicamentsController : ControllerBase
 
             return NoContent();
         }
-        catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+        catch (DbUpdateException)
         {
             return Conflict(new
             {

@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace Clinic.API.Controllers;
+namespace Clinic.API.Areas.Admin.Controllers;
 
+[Area("Admin")]
 [Authorize(Roles = "Administrator")]
 [ApiController]
 [Route("api/[controller]")]

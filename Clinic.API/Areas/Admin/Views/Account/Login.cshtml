@@ -1,0 +1,42 @@
+﻿@model Clinic.API.Areas.Admin.Models.AdminLoginViewModel
+
+@{
+    ViewData["Title"] = "Администраторски вход";
+}
+
+<h2>Администраторски вход</h2>
+
+<form action="/Admin/Account/Login" method="post">
+
+    @Html.AntiForgeryToken()
+
+    @if (ViewData.ModelState.ErrorCount > 0)
+    {
+        <div style="color:red">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <p>@error.ErrorMessage</p>
+            }
+        </div>
+    }
+
+    <div>
+        <label for="Email">Имейл</label>
+        <input type="email"
+               id="Email"
+               name="Email"
+               value="@Model?.Email"
+               required />
+    </div>
+
+    <div>
+        <label for="Password">Парола</label>
+        <input type="password"
+               id="Password"
+               name="Password"
+               required />
+    </div>
+
+    <button type="submit">Вход</button>
+
+</form>

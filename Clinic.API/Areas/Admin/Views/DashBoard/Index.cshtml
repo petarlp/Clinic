@@ -1,0 +1,66 @@
+﻿@{
+    ViewData["Title"] = "Административен панел";
+}
+
+<div class="container mt-4">
+
+    <h1>Административен панел</h1>
+
+    <p class="text-muted">
+        Управление на системата Clinic.
+    </p>
+
+    <hr />
+
+    <h4>Административни функции</h4>
+
+    <div class="row mt-4">
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Управление на потребители
+                    </h5>
+
+                    <p class="card-text">
+                        Създаване, редактиране и управление на потребителски акаунти и лекарски профили.
+                    </p>
+
+                    <a href="/api/Users"
+                       class="btn btn-primary">
+                        Потребители
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Управление на лекарствени номенклатури
+                    </h5>
+
+                    <p class="card-text">
+                        Преглед, добавяне, редактиране и изтриване на лекарствени продукти.
+                    </p>
+
+                    <a href="/api/Medicaments"
+                       class="btn btn-primary">
+                        Лекарствени номенклатури
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-4">
+        <a href="/Admin/Account/Logout"
+           class="btn btn-outline-danger">
+            Изход
+        </a>
+    </div>
+
+</div>
