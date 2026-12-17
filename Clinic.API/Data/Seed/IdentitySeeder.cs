@@ -85,7 +85,7 @@ public static class IdentitySeeder
                         createResult.Errors.Select(e => e.Description)));
             }
 
-            Console.WriteLine("ADMIN USER CREATED");
+           
         }
         else
         {
@@ -99,10 +99,6 @@ public static class IdentitySeeder
                 password);
 
 
-            
-
-            Console.WriteLine($"ADMIN EMAIL: {email}");
-            Console.WriteLine($"ADMIN PASSWORD FROM CONFIG: {password}");
 
             if (!resetResult.Succeeded)
             {
@@ -115,8 +111,7 @@ public static class IdentitySeeder
             var passwordIsValid =
                 await userManager.CheckPasswordAsync(admin, password);
 
-            Console.WriteLine(
-                $"ADMIN PASSWORD RESET SUCCESS: {passwordIsValid}");
+       
         }
 
         // Гарантиране на ролята Administrator
