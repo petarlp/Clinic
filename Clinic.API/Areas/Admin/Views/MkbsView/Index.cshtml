@@ -1,8 +1,15 @@
-﻿@model IEnumerable<Clinic.API.Models.DTOs.Mkbs.MkbResponse>
+﻿@model Clinic.API.Models.DTOs.Mkbs.PagedMkbResponse
 
 @{
     Layout = null;
-    ViewData["Title"] = "МКБ номенклатура";
+
+    var firstItem = Model.TotalCount == 0
+        ? 0
+        : (Model.Page - 1) * Model.PageSize + 1;
+
+    var lastItem = Math.Min(
+        Model.Page * Model.PageSize,
+        Model.TotalCount);
 }
 
 <!DOCTYPE html>
@@ -11,116 +18,461 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>МКБ номенклатура - Clinic Admin</title>
+
     <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f3f6fb; color: #263445; }
-        .topbar { height: 65px; background: #172b4d; color: white; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
-        .brand { font-size: 21px; font-weight: 700; }
-        .brand span { color: #64b5f6; }
-        .logout button { background: #29466e; color: white; border: 0; padding: 9px 17px; border-radius: 7px; cursor: pointer; }
-        .layout { display: flex; min-height: calc(100vh - 65px); }
-        .sidebar { width: 235px; flex-shrink: 0; background: #203653; padding: 25px 15px; }
-        .sidebar-title { color: #91a8c4; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 0 12px; margin-bottom: 15px; }
-        .sidebar a { display: block; color: #d7e2ef; text-decoration: none; padding: 12px; border-radius: 7px; margin-bottom: 5px; font-size: 14px; }
-        .sidebar a:hover, .sidebar a.active { background: #345477; color: white; }
-        .main { flex: 1; padding: 35px; min-width: 0; }
-        .heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
-        h1 { margin: 0 0 7px; font-size: 27px; color: #172b4d; }
-        .subtitle { margin: 0; color: #77869a; font-size: 14px; }
-        .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 3px 15px rgba(30,55,90,.06); }
-        .btn { display: inline-block; border: 0; border-radius: 7px; padding: 10px 16px; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
-        .btn-primary { background: #2463a5; color: white; }
-        .btn-edit { background: #e8f1fb; color: #2463a5; }
-        .btn-delete { background: #fff0f0; color: #c43140; }
-        .alert { padding: 13px 16px; border-radius: 7px; margin-bottom: 18px; font-size: 14px; }
-        .success { background: #eaf7ef; color: #216b3a; border: 1px solid #c6e8d0; }
-        .error { background: #fff0f0; color: #a52834; border: 1px solid #f1c5c5; }
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 600px; }
-        th { text-align: left; background: #f6f8fb; color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; padding: 14px 15px; }
-        td { padding: 14px 15px; border-bottom: 1px solid #edf0f5; font-size: 14px; }
-        tr:last-child td { border-bottom: 0; }
-        .code { font-weight: 700; color: #2463a5; }
-        .actions { display: flex; gap: 8px; }
-        .count { color: #77869a; font-size: 13px; margin-top: 18px; }
-        .empty { text-align: center; padding: 35px; color: #8996a8; }
-        @@media(max-width:750px) { .sidebar { display:none; } .main { padding:20px 15px; } .card { padding:15px; } }
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #263445;
+        }
+
+        .topbar {
+            height: 65px;
+            background: #17243b;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .topbar a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 65px);
+        }
+
+        .sidebar {
+            width: 235px;
+            background: #202f49;
+            padding: 25px 15px;
+            flex-shrink: 0;
+        }
+
+            .sidebar a {
+                display: block;
+                padding: 13px 15px;
+                margin-bottom: 7px;
+                color: #dce5f2;
+                text-decoration: none;
+                border-radius: 7px;
+            }
+
+                .sidebar a:hover,
+                .sidebar a.active {
+                    background: #344967;
+                    color: white;
+                }
+
+        .content {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #758195;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid #d5dce6;
+            border-radius: 6px;
+            min-width: 260px;
+            font-size: 14px;
+        }
+
+        button,
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 40px;
+            padding: 0 16px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #2864c5;
+            color: white;
+        }
+
+        .btn-search {
+            background: #344967;
+            color: white;
+        }
+
+        .btn-light {
+            background: #edf1f6;
+            color: #344967;
+        }
+
+        .btn-edit {
+            background: #e6efff;
+            color: #2456a6;
+        }
+
+        .btn-delete {
+            background: #fdeaea;
+            color: #bd3434;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            background: #f5f7fa;
+            color: #56647a;
+            font-size: 13px;
+            padding: 14px;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: #fafbfd;
+        }
+
+        .code {
+            font-weight: bold;
+            color: #263f69;
+            white-space: nowrap;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+        }
+
+            .actions .btn {
+                height: 33px;
+                padding: 0 11px;
+                font-size: 12px;
+            }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #e6f6ec;
+            color: #237342;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #a52e2e;
+        }
+
+        .pagination-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+            .pagination a,
+            .pagination span {
+                min-width: 36px;
+                height: 36px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 10px;
+                border-radius: 6px;
+                text-decoration: none;
+                background: #edf1f6;
+                color: #344967;
+                font-size: 13px;
+            }
+
+            .pagination .current {
+                background: #2864c5;
+                color: white;
+            }
+
+            .pagination .disabled {
+                opacity: .4;
+                pointer-events: none;
+            }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #78869a;
+        }
+
+        @@media (max-width: 800px) {
+            .sidebar {
+                width: 180px;
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .panel {
+                padding: 15px;
+                overflow-x: auto;
+            }
+        }
+
+        @@media (max-width: 550px) {
+            .sidebar {
+                display: none;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            input {
+                min-width: 0;
+                width: 100%;
+            }
+        }
     </style>
 </head>
+
 <body>
+
     <header class="topbar">
-        <div class="brand">Clinic<span>.</span> Admin</div>
-        <form method="post" action="/Admin/Account/Logout">
-            @Html.AntiForgeryToken()
-            <button class="logout" type="submit">Изход</button>
-        </form>
+        <div class="brand">Clinic Administration</div>
+        <a href="/Admin/Dashboard">Администрация</a>
     </header>
 
     <div class="layout">
+
         <aside class="sidebar">
-            <div class="sidebar-title">Администрация</div>
-            <a href="/Admin/Dashboard/Index">Табло</a>
-            <a href="/Admin/Users">Потребители</a>
-            <div class="sidebar-title" style="margin-top:25px;">Номенклатури</div>
-            <a href="/Admin/MkbsView" class="active">МКБ кодове</a>
+            <a href="/Admin/Dashboard">Dashboard</a>
+            <a href="/Admin/UsersView">Потребители</a>
+            <a href="/Admin/MkbsView" class="active">МКБ номенклатура</a>
             <a href="/Admin/MedicamentsView">Медикаменти</a>
         </aside>
 
-        <main class="main">
-            <div class="heading">
-                <div>
-                    <h1>МКБ номенклатура</h1>
-                    <p class="subtitle">Управление на кодовете и описанията на диагнозите.</p>
-                </div>
-                <a href="/Admin/MkbsView/Create" class="btn btn-primary">+ Добави МКБ код</a>
+        <main class="content">
+
+            <h1>МКБ номенклатура</h1>
+            <div class="subtitle">
+                Управление на кодовете по Международната класификация на болестите
             </div>
 
-            @if (TempData["Success"] != null)
-            {
-                <div class="alert success">@TempData["Success"]</div>
-            }
-            @if (TempData["Error"] != null)
-            {
-                <div class="alert error">@TempData["Error"]</div>
-            }
+            <div class="panel">
 
-            <div class="card">
-                <div class="table-wrap">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="message success">
+                        @TempData["Success"]
+                    </div>
+                }
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="message error">
+                        @TempData["Error"]
+                    </div>
+                }
+
+                <div class="toolbar">
+
+                    <form method="get"
+                          action="/Admin/MkbsView"
+                          class="search-form">
+
+                        <input type="text"
+                               name="search"
+                               value="@Model.Search"
+                               placeholder="Търси по код или описание..." />
+
+                        <button type="submit" class="btn-search">
+                            Търси
+                        </button>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Search))
+                        {
+                            <a href="/Admin/MkbsView"
+                               class="btn btn-light">
+                                Изчисти
+                            </a>
+                        }
+                    </form>
+
+                    <a href="/Admin/MkbsView/Create"
+                       class="btn btn-primary">
+                        + Добави МКБ код
+                    </a>
+
+                </div>
+
+                <div style="margin-bottom:15px;color:#758195;font-size:13px;">
+                    Общо записи: <strong>@Model.TotalCount</strong>
+                </div>
+
+                @if (Model.Items.Any())
+                {
                     <table>
                         <thead>
                             <tr>
                                 <th style="width:150px;">МКБ код</th>
                                 <th>Описание</th>
-                                <th style="width:190px;">Действия</th>
+                                <th style="width:170px;">Действия</th>
                             </tr>
                         </thead>
+
                         <tbody>
-                            @if (Model.Any())
+                            @foreach (var item in Model.Items)
                             {
-                                foreach (var item in Model)
-                                {
-                                    <tr>
-                                        <td class="code">@item.Code</td>
-                                        <td>@item.Text</td>
-                                        <td>
-                                            <div class="actions">
-                                                <a class="btn btn-edit" href="/Admin/MkbsView/Edit/@item.Id">Редакция</a>
-                                                <a class="btn btn-delete" href="/Admin/MkbsView/Delete/@item.Id">Изтриване</a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                }
-                            }
-                            else
-                            {
-                                <tr><td colspan="3" class="empty">Няма добавени МКБ кодове.</td></tr>
+                                <tr>
+                                    <td class="code">@item.Code</td>
+                                    <td>@item.Text</td>
+                                    <td>
+                                        <div class="actions">
+                                            <a href="/Admin/MkbsView/Edit/@item.Id"
+                                               class="btn btn-edit">
+                                                Редакция
+                                            </a>
+
+                                            <a href="/Admin/MkbsView/Delete/@item.Id"
+                                               class="btn btn-delete">
+                                                Изтрий
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
                             }
                         </tbody>
                     </table>
+                }
+                else
+                {
+                    <div class="empty">
+                        Няма намерени МКБ записи.
+                    </div>
+                }
+
+                <div class="pagination-area">
+
+                    <div style="font-size:13px;color:#758195;">
+                        Показани @firstItem – @lastItem от @Model.TotalCount записа
+                    </div>
+
+                    @if (Model.TotalPages > 1)
+                    {
+                        <div class="pagination">
+
+                            <a class="@(Model.HasPreviousPage ? "" : "disabled")"
+                               href="@Url.Action("Index", new { page = 1, search = Model.Search })">
+                                «
+                            </a>
+
+                            <a class="@(Model.HasPreviousPage ? "" : "disabled")"
+                               href="@Url.Action("Index", new { page = Model.Page - 1, search = Model.Search })">
+                                ‹
+                            </a>
+
+                            @{
+                                var startPage = Math.Max(1, Model.Page - 2);
+                                var endPage = Math.Min(Model.TotalPages, Model.Page + 2);
+                            }
+
+                            @for (var p = startPage; p <= endPage; p++)
+                            {
+                                if (p == Model.Page)
+                                {
+                                    <span class="current">@p</span>
+                                }
+                                else
+                                {
+                                    <a href="@Url.Action("Index", new { page = p, search = Model.Search })">
+                                        @p
+                                    </a>
+                                }
+                            }
+
+                            <a class="@(Model.HasNextPage ? "" : "disabled")"
+                               href="@Url.Action("Index", new { page = Model.Page + 1, search = Model.Search })">
+                                ›
+                            </a>
+
+                            <a class="@(Model.HasNextPage ? "" : "disabled")"
+                               href="@Url.Action("Index", new { page = Model.TotalPages, search = Model.Search })">
+                                »
+                            </a>
+
+                        </div>
+                    }
+
                 </div>
-                <div class="count">Общо записи: @Model.Count()</div>
+
             </div>
+
         </main>
     </div>
+
 </body>
 </html>

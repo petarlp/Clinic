@@ -1,5 +1,4 @@
-﻿
-using Clinic.API.Data;
+﻿using Clinic.API.Data;
 using Clinic.API.Models.DTOs.Mkbs;
 using Clinic.API.Models.Entities;
 using Clinic.API.Services.Interfaces;
@@ -16,10 +15,11 @@ public class MkbService : IMkbService
         _context = context;
     }
 
-    // Всички потребители виждат всички МКБ
+    // Всички МКБ записи – запазваме метода за React API.
     public async Task<List<MkbResponse>> GetAllAsync()
     {
         return await _context.Mkbs
+            .AsNoTracking()
             .OrderBy(m => m.Code)
             .Select(m => new MkbResponse
             {
@@ -30,9 +30,68 @@ public class MkbService : IMkbService
             .ToListAsync();
     }
 
-    public async Task<MkbResponse?> GetByIdAsync(int id, string ownerId)
+    // Сървърно странициране за MVC администрацията.
+    public async Task<PagedMkbResponse> GetPagedAsync(
+        int page,
+        int pageSize,
+        string? search)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _context.Mkbs.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            search = search.Trim();
+
+            query = query.Where(m =>
+                m.Code.Contains(search) ||
+                m.Text.Contains(search));
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var totalPages = (int)Math.Ceiling(
+            totalCount / (double)pageSize);
+
+        // Ако страницата вече не съществува,
+        // показваме последната налична страница.
+        if (totalPages > 0 && page > totalPages)
+        {
+            page = totalPages;
+        }
+
+        var items = await query
+            .OrderBy(m => m.Code)
+            .ThenBy(m => m.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(m => new MkbResponse
+            {
+                Id = m.Id,
+                Code = m.Code,
+                Text = m.Text
+            })
+            .ToListAsync();
+
+        return new PagedMkbResponse
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages,
+            Search = search ?? string.Empty
+        };
+    }
+
+    public async Task<MkbResponse?> GetByIdAsync(
+        int id,
+        string ownerId)
     {
         return await _context.Mkbs
+            .AsNoTracking()
             .Where(m => m.Id == id)
             .Select(m => new MkbResponse
             {
@@ -43,8 +102,6 @@ public class MkbService : IMkbService
             .FirstOrDefaultAsync();
     }
 
-
-    // Всеки потребител може да добавя МКБ
     public async Task<MkbResponse> CreateAsync(
         CreateMkbRequest request,
         string ownerId)
@@ -67,15 +124,13 @@ public class MkbService : IMkbService
         };
     }
 
-    // Редактиране само от създателя
     public async Task<MkbResponse?> UpdateAsync(
         int id,
         UpdateMkbRequest request,
         string ownerId)
     {
         var mkb = await _context.Mkbs
-            .FirstOrDefaultAsync(m =>
-                m.Id == id);
+            .FirstOrDefaultAsync(m => m.Id == id);
 
         if (mkb == null)
             return null;
@@ -93,12 +148,12 @@ public class MkbService : IMkbService
         };
     }
 
-    // Изтриване само от създателя
-    public async Task<bool> DeleteAsync(int id, string ownerId)
+    public async Task<bool> DeleteAsync(
+        int id,
+        string ownerId)
     {
         var mkb = await _context.Mkbs
-            .FirstOrDefaultAsync(m =>
-                m.Id == id);
+            .FirstOrDefaultAsync(m => m.Id == id);
 
         if (mkb == null)
             return false;

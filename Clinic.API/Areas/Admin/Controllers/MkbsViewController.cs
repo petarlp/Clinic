@@ -27,11 +27,18 @@ public class MkbsViewController : Controller
         return User.FindFirstValue(ClaimTypes.NameIdentifier);
     }
 
-    // GET: /Admin/MkbsView
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+    int page = 1,
+    string? search = null)
     {
-        var result = await _mkbService.GetAllAsync();
+        const int pageSize = 10;
+
+        var result = await _mkbService.GetPagedAsync(
+            page,
+            pageSize,
+            search);
+
         return View(result);
     }
 
