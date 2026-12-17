@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
@@ -41,14 +42,6 @@ public class AuthService : IAuthService
 
         var role = request.Role?.Trim();
 
-        //Console.WriteLine("========== REGISTER DEBUG ==========");
-        //Console.WriteLine($"Email: {request.Email}");
-        //Console.WriteLine($"Role: {role}");
-        //Console.WriteLine($"UIN: {request.Uin}");
-        //Console.WriteLine($"CodSpec: {request.CodSpec}");
-        //Console.WriteLine($"Address: {request.Address}");
-        //Console.WriteLine("====================================");
-
         if (role != "User" && role != "Administrator")
         {
             throw new InvalidOperationException(
@@ -65,8 +58,6 @@ public class AuthService : IAuthService
                 throw new InvalidOperationException(
                     "За лекар са задължителни УИН, специалност и адрес.");
             }
-
-            //Console.WriteLine("CREATING DOCTOR...");
 
             var uin = request.Uin.Trim();
 
@@ -141,6 +132,12 @@ public class AuthService : IAuthService
             user, request.Password);
 
         if (!validPassword)
+            return null;
+
+        // Администраторите нямат достъп до React приложението.
+        var roles = await _userManager.GetRolesAsync(user);
+
+        if (roles.Contains("Administrator"))
             return null;
 
         return await CreateAuthResponseAsync(user);
