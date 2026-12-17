@@ -1,4 +1,5 @@
-﻿using Clinic.API.Data;
+﻿
+using Clinic.API.Data;
 using Clinic.API.Models.DTOs.Medicaments;
 using Clinic.API.Models.Entities;
 using Clinic.API.Services.Interfaces;
@@ -26,6 +27,55 @@ public class MedicamentService : IMedicamentService
                 Name = m.Name
             })
             .ToListAsync();
+    }
+
+    public async Task<PagedMedicamentResponse> GetPagedAsync(
+        int page,
+        int pageSize,
+        string? search)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _context.Medicaments.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            search = search.Trim();
+            query = query.Where(m => m.Name.Contains(search));
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var totalPages = (int)Math.Ceiling(
+            totalCount / (double)pageSize);
+
+        if (totalPages > 0 && page > totalPages)
+        {
+            page = totalPages;
+        }
+
+        var items = await query
+            .OrderBy(m => m.Name)
+            .ThenBy(m => m.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(m => new MedicamentResponse
+            {
+                Id = m.Id,
+                Name = m.Name
+            })
+            .ToListAsync();
+
+        return new PagedMedicamentResponse
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages,
+            Search = search ?? string.Empty
+        };
     }
 
     public async Task<MedicamentResponse?> GetByIdAsync(int id)
@@ -79,11 +129,24 @@ public class MedicamentService : IMedicamentService
         };
     }
 
+    public async Task<bool> IsUsedInRecipesAsync(int id)
+    {
+        return await _context.Recipes
+            .AnyAsync(r => r.MedicamentId == id);
+    }
+
     public async Task<bool> DeleteAsync(int id)
     {
         var medicament = await _context.Medicaments.FindAsync(id);
 
         if (medicament == null)
+            return false;
+
+        // Допълнителна защита – не изтриваме медикамент,
+        // който вече присъства в рецепта.
+        var isUsed = await IsUsedInRecipesAsync(id);
+
+        if (isUsed)
             return false;
 
         _context.Medicaments.Remove(medicament);
@@ -92,4 +155,3 @@ public class MedicamentService : IMedicamentService
         return true;
     }
 }
-

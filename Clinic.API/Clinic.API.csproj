@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Folder Include="Areas\Admin\Views\NewFolder1\" />
+    <Folder Include="Areas\Admin\Views\MedicamentsView\" />
     <Folder Include="Areas\Admin\Views\NewFolder\" />
     <Folder Include="Models\DTOs\NewFolder\" />
   </ItemGroup>

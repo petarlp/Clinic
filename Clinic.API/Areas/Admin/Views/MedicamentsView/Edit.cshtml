@@ -1,0 +1,318 @@
+﻿@model Clinic.API.Models.DTOs.Medicaments.UpdateMedicamentRequest
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Редактиране на медикамент";
+}
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Редактиране на медикамент | Clinic Admin</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #263445;
+        }
+
+        .topbar {
+            height: 65px;
+            background: #172b4d;
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 28px;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 65px);
+        }
+
+        .sidebar {
+            width: 235px;
+            flex-shrink: 0;
+            background: #203653;
+            color: white;
+            padding: 25px 14px;
+        }
+
+        .sidebar-title {
+            color: #9fb3ca;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px 12px 8px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dce6f1;
+            text-decoration: none;
+            padding: 12px 14px;
+            margin: 3px 0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+            .sidebar a:hover,
+            .sidebar a.active {
+                background: #345477;
+                color: white;
+            }
+
+            .sidebar a.active {
+                border-left: 3px solid #64b5f6;
+                padding-left: 11px;
+            }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .content {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+            .page-heading h1 {
+                margin: 0 0 8px;
+                font-size: 27px;
+                color: #203653;
+            }
+
+            .page-heading p {
+                margin: 0;
+                color: #718096;
+                font-size: 14px;
+            }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+            padding: 30px;
+        }
+
+            .card h2 {
+                margin: 0 0 8px;
+                font-size: 19px;
+                color: #203653;
+            }
+
+        .card-description {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #344967;
+        }
+
+        input {
+            width: 100%;
+            height: 45px;
+            padding: 0 13px;
+            border: 1px solid #d5dce6;
+            border-radius: 7px;
+            font-size: 15px;
+            color: #263445;
+            outline: none;
+        }
+
+            input:focus {
+                border-color: #64b5f6;
+                box-shadow: 0 0 0 3px rgba(100,181,246,.15);
+            }
+
+        .validation {
+            color: #bd3434;
+            font-size: 13px;
+            margin-top: 6px;
+            display: block;
+        }
+
+        .validation-summary-errors {
+            background: #fdeaea;
+            color: #a52e2e;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+            .validation-summary-errors ul {
+                margin: 0;
+                padding-left: 20px;
+            }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            border-top: 1px solid #e8edf3;
+            padding-top: 22px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            border: 0;
+            border-radius: 7px;
+            padding: 12px 20px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .primary {
+            background: #2864c5;
+            color: white;
+        }
+
+            .primary:hover {
+                background: #1e50a0;
+            }
+
+        .secondary {
+            background: #edf1f6;
+            color: #344967;
+        }
+
+            .secondary:hover {
+                background: #dfe6ef;
+            }
+
+        @@media (max-width: 750px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 20px 14px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        Clinic Administration
+    </header>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-title">Администрация</div>
+
+            <a href="/Admin/Dashboard">Табло</a>
+            <a href="/Admin/UsersView">Потребители</a>
+
+            <div class="sidebar-title">Номенклатури</div>
+
+            <a href="/Admin/MkbsView">МКБ кодове</a>
+            <a href="/Admin/MedicamentsView" class="active">Медикаменти</a>
+
+        </aside>
+
+        <main class="main">
+
+            <div class="content">
+
+                <div class="page-heading">
+                    <h1>Редактиране на медикамент</h1>
+                    <p>Промяна на информацията за избрания медикамент.</p>
+                </div>
+
+                <div class="card">
+
+                    <h2>Данни за медикамента</h2>
+
+                    <div class="card-description">
+                        Променете наименованието и запазете промените.
+                    </div>
+
+                    <form asp-area="Admin"
+                          asp-controller="MedicamentsView"
+                          asp-action="Edit"
+                          asp-route-id="@ViewBag.Id"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="validation"></div>
+
+                        <div class="form-group">
+
+                            <label asp-for="Name">
+                                Наименование на медикамента
+                            </label>
+
+                            <input asp-for="Name"
+                                   maxlength="200"
+                                   placeholder="Въведете наименование..." />
+
+                            <span asp-validation-for="Name"
+                                  class="validation"></span>
+
+                        </div>
+
+                        <div class="actions">
+
+                            <a href="/Admin/MedicamentsView"
+                               class="btn secondary">
+                                Отказ
+                            </a>
+
+                            <button type="submit" class="btn primary">
+                                Запази промените
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
