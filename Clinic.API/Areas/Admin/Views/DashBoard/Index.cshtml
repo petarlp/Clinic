@@ -1,14 +1,20 @@
 ﻿@{
-    ViewData["Title"] = "Dashboard";
     Layout = null;
+    ViewData["Title"] = "Административно табло";
+
+    var userCount = ViewBag.UserCount ?? 0;
+    var doctorCount = ViewBag.DoctorCount ?? 0;
+    var patientCount = ViewBag.PatientCount ?? 0;
+    var mkbCount = ViewBag.MkbCount ?? 0;
+    var medicamentCount = ViewBag.MedicamentCount ?? 0;
 }
 
 <!DOCTYPE html>
 <html lang="bg">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Clinic - Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clinic Admin - Dashboard</title>
 
     <style>
         * {
@@ -18,111 +24,85 @@
         body {
             margin: 0;
             font-family: "Segoe UI", Arial, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
+            background: #f3f6fb;
+            color: #263445;
         }
 
         .topbar {
-            height: 68px;
-            background: #172554;
+            height: 65px;
+            background: #172b4d;
+            color: white;
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0 30px;
-            color: white;
         }
 
         .brand {
-            font-size: 23px;
+            font-size: 21px;
             font-weight: 700;
-            letter-spacing: 1px;
         }
 
             .brand span {
-                font-size: 14px;
-                font-weight: 400;
-                color: #bfdbfe;
-                margin-left: 10px;
-                letter-spacing: 0;
+                color: #64b5f6;
             }
 
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-        }
-
-        .username {
-            color: #e2e8f0;
-            font-size: 14px;
-        }
-
-        .logout {
-            background: transparent;
+        .logout button {
+            background: #29466e;
             color: white;
-            border: 1px solid #94a3b8;
-            padding: 9px 16px;
+            border: 0;
+            padding: 9px 17px;
             border-radius: 7px;
             cursor: pointer;
             font-size: 14px;
         }
 
-            .logout:hover {
-                background: #334155;
+            .logout button:hover {
+                background: #3b5f8c;
             }
 
         .layout {
             display: flex;
-            min-height: calc(100vh - 68px);
+            min-height: calc(100vh - 65px);
         }
 
         .sidebar {
             width: 245px;
             flex-shrink: 0;
-            background: white;
-            border-right: 1px solid #e2e8f0;
+            background: #203653;
             padding: 25px 15px;
         }
 
         .sidebar-title {
+            color: #91a8c4;
             font-size: 11px;
             font-weight: 700;
-            color: #94a3b8;
             text-transform: uppercase;
             letter-spacing: 1px;
             padding: 0 12px;
-            margin-bottom: 15px;
+            margin: 20px 0 12px;
         }
 
-        .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 13px 14px;
-            margin-bottom: 7px;
-            border-radius: 8px;
+            .sidebar-title:first-child {
+                margin-top: 0;
+            }
+
+        .sidebar a {
+            display: block;
+            color: #d7e2ef;
             text-decoration: none;
-            color: #475569;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 5px;
             font-size: 14px;
-            transition: .2s;
+            transition: background .2s;
         }
 
-            .nav-link:hover {
-                background: #eff6ff;
-                color: #2563eb;
+            .sidebar a:hover,
+            .sidebar a.active {
+                background: #345477;
+                color: white;
             }
-
-            .nav-link.active {
-                background: #dbeafe;
-                color: #1d4ed8;
-                font-weight: 600;
-            }
-
-        .nav-icon {
-            width: 25px;
-            text-align: center;
-            font-size: 18px;
-        }
 
         .main {
             flex: 1;
@@ -131,158 +111,143 @@
         }
 
         .page-heading {
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
 
             .page-heading h1 {
-                font-size: 27px;
-                margin: 0 0 8px;
-                color: #172554;
+                margin: 0 0 7px;
+                font-size: 28px;
+                color: #172b4d;
             }
 
             .page-heading p {
-                color: #64748b;
                 margin: 0;
+                color: #77869a;
                 font-size: 14px;
             }
 
         .welcome-card {
-            background: linear-gradient(120deg, #1d4ed8, #2563eb, #38bdf8);
+            background: linear-gradient(120deg, #2463a5, #347fc0);
             color: white;
-            border-radius: 14px;
-            padding: 28px 32px;
-            margin-bottom: 30px;
-            box-shadow: 0 8px 20px rgba(37,99,235,.15);
+            padding: 28px 30px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+            box-shadow: 0 5px 18px rgba(36, 99, 165, .16);
         }
 
             .welcome-card h2 {
-                margin: 0 0 10px;
+                margin: 0 0 8px;
                 font-size: 22px;
             }
 
             .welcome-card p {
                 margin: 0;
-                color: #dbeafe;
+                opacity: .9;
                 font-size: 14px;
             }
 
-        .section-title {
+        .section-heading {
+            color: #263d5b;
             font-size: 17px;
             font-weight: 700;
-            margin-bottom: 18px;
-            color: #334155;
+            margin: 30px 0 15px;
         }
 
-        .cards {
+        .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
         }
 
-        .card {
+        .stat-card {
             background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 3px 12px rgba(15,23,42,.04);
+            border-radius: 11px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(30, 55, 90, .05);
+        }
+
+        .stat-label {
+            color: #77869a;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            color: #172b4d;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .quick-card {
+            display: block;
+            background: white;
+            border-radius: 11px;
+            padding: 22px;
+            text-decoration: none;
+            color: #263445;
+            box-shadow: 0 3px 15px rgba(30, 55, 90, .05);
             transition: transform .2s, box-shadow .2s;
         }
 
-            .card:hover {
+            .quick-card:hover {
                 transform: translateY(-3px);
-                box-shadow: 0 8px 22px rgba(15,23,42,.09);
+                box-shadow: 0 7px 20px rgba(30, 55, 90, .1);
             }
 
-        .card-icon {
-            width: 48px;
-            height: 48px;
+        .quick-icon {
+            width: 42px;
+            height: 42px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 12px;
-            background: #dbeafe;
-            color: #1d4ed8;
-            font-size: 23px;
-            margin-bottom: 18px;
+            background: #eaf2fb;
+            color: #2463a5;
+            border-radius: 9px;
+            font-size: 20px;
+            margin-bottom: 15px;
         }
 
-        .card h3 {
-            font-size: 17px;
-            margin: 0 0 9px;
-            color: #1e293b;
+        .quick-card h3 {
+            margin: 0 0 7px;
+            font-size: 16px;
+            color: #172b4d;
         }
 
-        .card p {
+        .quick-card p {
+            margin: 0;
             font-size: 13px;
-            line-height: 1.6;
-            color: #64748b;
-            min-height: 42px;
-            margin: 0 0 20px;
+            color: #77869a;
+            line-height: 1.5;
         }
-
-        .card-link {
-            display: inline-block;
-            text-decoration: none;
-            background: #2563eb;
-            color: white;
-            padding: 10px 16px;
-            border-radius: 7px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-            .card-link:hover {
-                background: #1d4ed8;
-                color: white;
-            }
-
-            .card-link.green {
-                background: #059669;
-            }
-
-                .card-link.green:hover {
-                    background: #047857;
-                }
 
         .footer {
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #e2e8f0;
-            color: #94a3b8;
+            margin-top: 35px;
+            color: #91a0b2;
             font-size: 12px;
             text-align: center;
         }
 
-        @@media (max-width: 768px) {
-            .topbar {
-                padding: 0 15px;
-            }
-
-            .brand span {
-                display: none;
-            }
-
-            .layout {
-                display: block;
-            }
-
+        @@media (max-width: 750px) {
             .sidebar {
-                width: 100%;
-                min-height: auto;
-                border-right: none;
-                border-bottom: 1px solid #e2e8f0;
+                display: none;
             }
 
             .main {
-                padding: 22px 15px;
-            }
-
-            .username {
-                display: none;
+                padding: 20px 15px;
             }
 
             .welcome-card {
-                padding: 23px;
+                padding: 22px;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
             }
         }
     </style>
@@ -291,47 +256,42 @@
 <body>
 
     <header class="topbar">
-        <div class="brand">
-            CLINIC <span>Administration Panel</span>
-        </div>
+        <div class="brand">Clinic<span>.</span> Admin</div>
 
-        <div class="topbar-right">
-            <span class="username">
-                @User.Identity?.Name
-            </span>
-
-            <form method="post" action="/Admin/Account/Logout">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="logout">
-                    Изход
-                </button>
-            </form>
-        </div>
+        <form class="logout"
+              method="post"
+              action="/Admin/Account/Logout">
+            @Html.AntiForgeryToken()
+            <button type="submit">Изход</button>
+        </form>
     </header>
 
     <div class="layout">
 
         <aside class="sidebar">
 
-            <div class="sidebar-title">Главно меню</div>
+            <div class="sidebar-title">Основно меню</div>
 
-            <a href="/Admin/Dashboard/Index" class="nav-link active">
-                <span class="nav-icon">⌂</span>
-                Dashboard
+            <a href="/Admin/Dashboard/Index" class="active">
+                Табло
             </a>
 
-            <a href="/Admin/Users" class="nav-link">
-                <span class="nav-icon">♙</span>
+            <a href="/Admin/Users">
                 Потребители
             </a>
 
-            <div class="sidebar-title" style="margin-top:30px;">
-                Система
-            </div>
+            <a href="/Admin/Users/Create">
+                Добави потребител
+            </a>
 
-            <a href="/Admin/Account/AccessDenied" class="nav-link">
-                <span class="nav-icon">⚙</span>
-                Достъп и сигурност
+            <div class="sidebar-title">Номенклатури</div>
+
+            <a href="/Admin/MkbsView">
+                МКБ кодове
+            </a>
+
+            <a href="/Admin/MedicamentsView">
+                Медикаменти
             </a>
 
         </aside>
@@ -339,77 +299,100 @@
         <main class="main">
 
             <div class="page-heading">
-                <h1>Административен панел</h1>
-                <p>Управление и настройки на Clinic Management System</p>
+                <h1>Административно табло</h1>
+                <p>Управление на системата Clinic.</p>
             </div>
 
-            <section class="welcome-card">
-                <h2>Добре дошли в Clinic!</h2>
+            <div class="welcome-card">
+                <h2>Добре дошли в Clinic Admin!</h2>
                 <p>
                     Оттук можете да управлявате потребителите
-                    и административните функции на системата.
+                    и номенклатурите на медицинската система.
                 </p>
-            </section>
-
-            <div class="section-title">
-                Управление
             </div>
 
-            <div class="cards">
+            <div class="section-heading">
+                Обща информация
+            </div>
 
-                <div class="card">
-                    <div class="card-icon">♙</div>
+            <div class="stats-grid">
 
+                <div class="stat-card">
+                    <div class="stat-label">Потребители</div>
+                    <div class="stat-value">@userCount</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Лекари</div>
+                    <div class="stat-value">@doctorCount</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Пациенти</div>
+                    <div class="stat-value">@patientCount</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">МКБ кодове</div>
+                    <div class="stat-value">@mkbCount</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Медикаменти</div>
+                    <div class="stat-value">@medicamentCount</div>
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+                Управление на системата
+            </div>
+
+            <div class="quick-grid">
+
+                <a href="/Admin/Users" class="quick-card">
+                    <div class="quick-icon">👥</div>
                     <h3>Потребители</h3>
-
                     <p>
-                        Преглед, редактиране и изтриване
-                        на потребителски профили и лекари.
+                        Преглед, добавяне, редактиране
+                        и изтриване на потребители.
                     </p>
+                </a>
 
-                    <a href="/Admin/Users" class="card-link">
-                        Отвори потребители
-                    </a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">＋</div>
-
+                <a href="/Admin/Users/Create" class="quick-card">
+                    <div class="quick-icon">＋</div>
                     <h3>Нов потребител</h3>
-
                     <p>
-                        Създаване на нов потребителски профил
-                        с определена роля и лекарски данни.
+                        Създаване на нов потребителски
+                        акаунт и лекарски профил.
                     </p>
+                </a>
 
-                    <a href="/Admin/Users/Create" class="card-link green">
-                        Добави потребител
-                    </a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">⚙</div>
-
-                    <h3>Администрация</h3>
-
+                <a href="/Admin/MkbsView" class="quick-card">
+                    <div class="quick-icon">📋</div>
+                    <h3>МКБ номенклатура</h3>
                     <p>
-                        Достъп до административните функции
-                        и управление на системата.
+                        Добавяне, редактиране и изтриване
+                        на МКБ кодове и диагнози.
                     </p>
+                </a>
 
-                    <a href="/Admin/Users" class="card-link">
-                        Управление
-                    </a>
-                </div>
+                <a href="/Admin/MedicamentsView" class="quick-card">
+                    <div class="quick-icon">💊</div>
+                    <h3>Медикаменти</h3>
+                    <p>
+                        Управление на лекарствената
+                        номенклатура.
+                    </p>
+                </a>
 
             </div>
 
             <div class="footer">
-                Clinic Management System &copy; @DateTime.Now.Year
+                Clinic Administration System
             </div>
 
         </main>
-
     </div>
 
 </body>
