@@ -50,7 +50,12 @@
             padding: 9px 17px;
             border-radius: 7px;
             cursor: pointer;
+            font-size: 14px;
         }
+
+            .logout button:hover {
+                background: #3b5f8c;
+            }
 
         .layout {
             display: flex;
@@ -113,7 +118,7 @@
             }
 
         .card {
-            max-width: 950px;
+            max-width: 850px;
             background: white;
             border-radius: 12px;
             padding: 30px;
@@ -132,13 +137,12 @@
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px 22px;
+            gap: 18px;
         }
 
         .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
+            min-width: 0;
+            margin-bottom: 5px;
         }
 
             .form-group.full {
@@ -146,62 +150,62 @@
             }
 
         label {
-            font-size: 13px;
+            display: block;
+            margin-bottom: 7px;
+            color: #334155;
+            font-size: 14px;
             font-weight: 600;
-            color: #52647a;
         }
 
-        input, select {
+        input,
+        select {
             width: 100%;
-            padding: 11px 12px;
-            border: 1px solid #dce3ed;
+            height: 45px;
+            border: 1px solid #cbd5e1;
             border-radius: 7px;
+            padding: 0 12px;
+            font-size: 14px;
             background: white;
             color: #263445;
-            font-size: 14px;
             outline: none;
         }
 
-            input:focus, select:focus {
-                border-color: #4285c5;
-                box-shadow: 0 0 0 3px rgba(66, 133, 197, .12);
+            input:focus,
+            select:focus {
+                border-color: #2563eb;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
             }
 
-        .hint {
-            color: #8996a8;
+        .help {
+            color: #8492a6;
             font-size: 12px;
+            margin-top: 6px;
         }
 
-        .validation {
-            color: #dc3545;
-            font-size: 12px;
-        }
-
-        .validation-summary-errors {
-            background: #fff1f1;
-            border: 1px solid #f1c5c5;
-            color: #a52834;
-            padding: 12px 16px;
+        .error-box {
+            background: #fff5f5;
+            border: 1px solid #f3c6c6;
+            border-left: 4px solid #dc3545;
+            color: #842029;
             border-radius: 7px;
+            padding: 13px 16px;
             margin-bottom: 20px;
-            font-size: 13px;
+            font-size: 14px;
         }
 
-            .validation-summary-errors ul {
-                margin: 5px 0 0;
-                padding-left: 20px;
-            }
-
-        .actions {
+        .buttons {
             display: flex;
             gap: 12px;
             margin-top: 30px;
             padding-top: 22px;
             border-top: 1px solid #e8edf3;
+            flex-wrap: wrap;
         }
 
         .btn {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             border: 0;
             border-radius: 7px;
             padding: 11px 20px;
@@ -212,12 +216,12 @@
         }
 
         .btn-primary {
-            background: #2463a5;
+            background: #2563eb;
             color: white;
         }
 
             .btn-primary:hover {
-                background: #194e87;
+                background: #1d4ed8;
             }
 
         .btn-secondary {
@@ -228,6 +232,16 @@
             .btn-secondary:hover {
                 background: #dce4ee;
             }
+
+        .footer {
+            max-width: 850px;
+            margin-top: 25px;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+        }
 
         @@media (max-width: 750px) {
             .sidebar {
@@ -257,125 +271,210 @@
     <header class="topbar">
         <div class="brand">Clinic<span>.</span> Admin</div>
 
-        <form class="logout" method="post" action="/Admin/Account/Logout">
+        <form class="logout"
+              method="post"
+              action="/Admin/Account/Logout">
             @Html.AntiForgeryToken()
             <button type="submit">Изход</button>
         </form>
     </header>
 
     <div class="layout">
+
         <aside class="sidebar">
-            <div class="sidebar-title">Администрация</div>
-            <a href="/Admin/Dashboard/Index">Табло</a>
-            <a href="/Admin/Users">Потребители</a>
-            <a href="/Admin/Users/Create" class="active">Добави потребител</a>
+
+            <div class="sidebar-title">Основно меню</div>
+
+            <a href="/Admin/Dashboard/Index" class="active">
+                Табло
+            </a>
+
+            <a href="/Admin/Users">
+                Потребители
+            </a>
+
+            <a href="/Admin/Users/Create">
+                Добави потребител
+            </a>
+
+            <div class="sidebar-title">Номенклатури</div>
+
+            <a href="/Admin/MkbsView">
+                МКБ кодове
+            </a>
+
+            <a href="/Admin/MedicamentsView">
+                Медикаменти
+            </a>
+
         </aside>
 
         <main class="main">
+
             <div class="page-heading">
                 <h1>Добавяне на потребител</h1>
-                <p>Създаване на нов потребителски акаунт в системата.</p>
+                <p>Създаване на потребителски акаунт и лекарски профил.</p>
             </div>
 
             <div class="card">
-                <form method="post" action="/Admin/Users/Create">
+
+                <form asp-area="Admin"
+                      asp-controller="Users"
+                      asp-action="Create"
+                      method="post">
+
                     @Html.AntiForgeryToken()
 
-                    <div asp-validation-summary="All" class="validation-summary-errors"></div>
+                    @if (ViewData.ModelState.ErrorCount > 0)
+                    {
+                        <div class="error-box">
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <div>@error.ErrorMessage</div>
+                            }
+                        </div>
+                    }
 
-                    <div class="section-title">Основна информация</div>
+                    <div class="section-title">
+                        Основни данни
+                    </div>
 
                     <div class="form-grid">
+
                         <div class="form-group">
-                            <label asp-for="FirstName">Име *</label>
-                            <input asp-for="FirstName" placeholder="Въведете име" />
-                            <span asp-validation-for="FirstName" class="validation"></span>
+                            <label for="FirstName">Собствено име</label>
+                            <input type="text"
+                                   id="FirstName"
+                                   name="FirstName"
+                                   value="@Model.FirstName"
+                                   required />
                         </div>
 
                         <div class="form-group">
-                            <label asp-for="LastName">Фамилия *</label>
-                            <input asp-for="LastName" placeholder="Въведете фамилия" />
-                            <span asp-validation-for="LastName" class="validation"></span>
-                        </div>
-
-                        <div class="form-group">
-                            <label asp-for="Email">Имейл *</label>
-                            <input asp-for="Email" type="email" placeholder="name@example.com" />
-                            <span asp-validation-for="Email" class="validation"></span>
-                        </div>
-
-                        <div class="form-group">
-                            <label asp-for="Password">Парола *</label>
-                            <input asp-for="Password" type="password" placeholder="Въведете парола" />
-                            <span asp-validation-for="Password" class="validation"></span>
+                            <label for="LastName">Фамилия</label>
+                            <input type="text"
+                                   id="LastName"
+                                   name="LastName"
+                                   value="@Model.LastName"
+                                   required />
                         </div>
 
                         <div class="form-group full">
-                            <label asp-for="Role">Роля *</label>
-                            <select asp-for="Role" id="Role">
-                                <option value="User">Потребител / Лекар</option>
-                                <option value="Administrator">Администратор</option>
-                            </select>
-                            <span asp-validation-for="Role" class="validation"></span>
+                            <label for="Email">Имейл</label>
+                            <input type="email"
+                                   id="Email"
+                                   name="Email"
+                                   value="@Model.Email"
+                                   required />
                         </div>
+
+                        <div class="form-group">
+                            <label for="Password">Парола</label>
+                            <input type="password"
+                                   id="Password"
+                                   name="Password"
+                                   autocomplete="new-password"
+                                   required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Role">Роля</label>
+                            <select id="Role" name="Role">
+                                <option value="User"
+                                        selected="@(Model.Role == "User")">
+                                    Потребител
+                                </option>
+
+                                <option value="Administrator"
+                                        selected="@(Model.Role == "Administrator")">
+                                    Администратор
+                                </option>
+                            </select>
+                        </div>
+
                     </div>
 
-                    <div id="doctorFields">
+                    <div id="doctorSection">
+
                         <div class="section-title" style="margin-top:30px;">
-                            Данни за лекаря
+                            Лекарски данни
                         </div>
 
-                        <div class="form-grid">
+                        <div id="doctorFields" class="form-grid">
+
                             <div class="form-group">
-                                <label asp-for="Uin">УИН</label>
-                                <input asp-for="Uin" placeholder="Въведете УИН" />
-                                <span asp-validation-for="Uin" class="validation"></span>
+                                <label for="Uin">УИН</label>
+                                <input type="text"
+                                       id="Uin"
+                                       name="Uin"
+                                       value="@Model.Uin" />
                             </div>
 
                             <div class="form-group">
-                                <label asp-for="CodSpec">Код специалност</label>
-                                <input asp-for="CodSpec" placeholder="Код на специалността" />
-                                <span asp-validation-for="CodSpec" class="validation"></span>
+                                <label for="CodSpec">Код специалност</label>
+                                <input type="text"
+                                       id="CodSpec"
+                                       name="CodSpec"
+                                       value="@Model.CodSpec" />
                             </div>
 
                             <div class="form-group full">
-                                <label asp-for="Address">Адрес</label>
-                                <input asp-for="Address" placeholder="Адрес на лекаря" />
-                                <span asp-validation-for="Address" class="validation"></span>
+                                <label for="Address">Адрес</label>
+                                <input type="text"
+                                       id="Address"
+                                       name="Address"
+                                       value="@Model.Address" />
                             </div>
-                        </div>
 
-                        <p class="hint">
-                            При създаване на потребител с роля „Потребител / Лекар“
-                            системата създава и свързан лекарски профил.
-                        </p>
+                        </div>
                     </div>
 
-                    <div class="actions">
+                    <div class="help">
+                        При създаване на потребител с роля „Потребител“
+                        автоматично се създава свързан лекарски профил.
+                    </div>
+
+                    <div class="buttons">
+
                         <button type="submit" class="btn btn-primary">
                             Създай потребител
                         </button>
 
-                        <a href="/Admin/Users" class="btn btn-secondary">
+                        <a href="/Admin/UsersView"
+                           class="btn btn-secondary">
                             Отказ
                         </a>
+
                     </div>
+
                 </form>
+
             </div>
+
+            <div class="footer">
+                Clinic Management System &copy; @DateTime.Now.Year
+            </div>
+
         </main>
     </div>
 
     <script>
         const roleSelect = document.getElementById("Role");
+        const doctorSection = document.getElementById("doctorSection");
         const doctorFields = document.getElementById("doctorFields");
 
         function toggleDoctorFields() {
-            doctorFields.style.display =
-                roleSelect.value === "User" ? "block" : "none";
+            const isDoctor = roleSelect.value === "User";
+
+            doctorSection.style.display = isDoctor ? "block" : "none";ц
+            doctorFields.querySelectorAll("input").forEach(input => {
+                input.disabled = !isDoctor;
+            });
         }
 
         roleSelect.addEventListener("change", toggleDoctorFields);
         toggleDoctorFields();
     </script>
+
 </body>
 </html>
