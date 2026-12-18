@@ -5,6 +5,7 @@ C:\PROJECTS\Clinic\Clinic.Tests\bin\Debug\net9.0\Clinic.API.deps.json
 C:\PROJECTS\Clinic\Clinic.Tests\bin\Debug\net9.0\Clinic.API.runtimeconfig.json
 C:\PROJECTS\Clinic\Clinic.Tests\bin\Debug\net9.0\appsettings.Development.json
 C:\PROJECTS\Clinic\Clinic.Tests\bin\Debug\net9.0\appsettings.json
+C:\PROJECTS\Clinic\Clinic.Tests\bin\Debug\net9.0\Clinic.API.staticwebassets.runtime.json
 C:\PROJECTS\Clinic\Clinic.Tests\bin\Debug\net9.0\Clinic.API.staticwebassets.endpoints.json
 C:\PROJECTS\Clinic\Clinic.Tests\bin\Debug\net9.0\Clinic.API.exe
 C:\PROJECTS\Clinic\Clinic.Tests\bin\Debug\net9.0\testhost.exe

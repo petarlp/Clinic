@@ -488,18 +488,18 @@ public class UsersViewController : Controller
     }
 
     private void ValidateDoctorData(
-        string uin,
-        string codSpec,
-        string address)
+    string uin,
+    string codSpec,
+    string address)
     {
         if (string.IsNullOrWhiteSpace(uin))
-            ModelState.AddModelError(nameof(uin), "Въведете УИН.");
+            ModelState.AddModelError(nameof(AdminUserCreateViewModel.Uin), "Въведете УИН.");
 
         if (string.IsNullOrWhiteSpace(codSpec))
-            ModelState.AddModelError(nameof(codSpec), "Въведете специалност.");
+            ModelState.AddModelError(nameof(AdminUserCreateViewModel.CodSpec), "Въведете специалност.");
 
         if (string.IsNullOrWhiteSpace(address))
-            ModelState.AddModelError(nameof(address), "Въведете адрес.");
+            ModelState.AddModelError(nameof(AdminUserCreateViewModel.Address), "Въведете адрес.");
     }
 
     private async Task<bool> DoctorIsUsedAsync(int doctorId)
