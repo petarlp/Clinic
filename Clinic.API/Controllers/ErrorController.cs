@@ -35,13 +35,15 @@ public class ErrorController : Controller
                 });
         }
 
+        
+
         Response.StatusCode = statusCode;
 
         return statusCode switch
         {
-            404 => View("~/Views/Shared/Error404.cshtml"),
-            500 => View("~/Views/Shared/Error500.cshtml"),
-            _ => View("~/Views/Shared/Error404.cshtml")
+            404 => View("~/Areas/Admin/Views/Shared/Error404.cshtml"),
+            500 => View("~/Areas/Admin/Views/Shared/Error500.cshtml"),
+            _ => View("~/Areas/Admin/Views/Shared/Error404.cshtml")
         };
     }
 }

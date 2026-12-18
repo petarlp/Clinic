@@ -181,6 +181,12 @@
                 cursor: not-allowed;
             }
 
+            input.input-validation-error,
+            select.input-validation-error {
+                border-color: #dc3545;
+                background: #fffafa;
+            }
+
         .help {
             color: #8492a6;
             font-size: 12px;
@@ -197,6 +203,30 @@
             margin-bottom: 20px;
             font-size: 14px;
         }
+
+        .field-validation-error {
+            display: block;
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .field-validation-valid {
+            display: none;
+        }
+
+        .validation-summary-valid {
+            display: none;
+        }
+
+        .validation-summary-errors {
+            color: #842029;
+        }
+
+            .validation-summary-errors ul {
+                margin: 0;
+                padding-left: 20px;
+            }
 
         .buttons {
             display: flex;
@@ -285,146 +315,95 @@
     </header>
 
     <div class="layout">
-
         <aside class="sidebar">
-
             <div class="sidebar-title">Основно меню</div>
 
-            <a href="/Admin/Dashboard/Index" class="active">
-                Табло
-            </a>
-
-            <a href="/Admin/Users">
-                Потребители
-            </a>
-
-            <a href="/Admin/Users/Create">
-                Добави потребител
-            </a>
+            <a href="/Admin/Dashboard/Index">Табло</a>
+            <a href="/Admin/UsersView" class="active">Потребители</a>
+            <a href="/Admin/UsersView/Create">Добави потребител</a>
 
             <div class="sidebar-title" style="margin-top:25px;">Номенклатури</div>
 
-            <a href="/Admin/MkbsView">
-                МКБ кодове
-            </a>
-
-            <a href="/Admin/MedicamentsView">
-                Медикаменти
-            </a>
-
+            <a href="/Admin/MkbsView">МКБ кодове</a>
+            <a href="/Admin/MedicamentsView">Медикаменти</a>
         </aside>
 
         <main class="main">
-
             <div class="page-heading">
                 <h1>Редактиране на потребител</h1>
                 <p>Промяна на потребителски и лекарски данни.</p>
             </div>
 
             <div class="card">
-
                 <form asp-area="Admin"
-                      asp-controller="Users"
+                      asp-controller="UsersView"
                       asp-action="Edit"
                       asp-route-id="@Model.Id"
-                      method="post">
+                      method="post"
+                      id="editUserForm">
 
                     @Html.AntiForgeryToken()
 
-                    <input type="hidden" name="Id" value="@Model.Id" />
+                    <input asp-for="Id" type="hidden" />
 
-                    @if (ViewData.ModelState.ErrorCount > 0)
-                    {
-                        <div class="error-box">
-                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-                            {
-                                <div>@error.ErrorMessage</div>
-                            }
-                        </div>
-                    }
+                    <div asp-validation-summary="All" class="error-box"></div>
 
                     <div class="section-title">
                         Основни данни
                     </div>
 
                     <div class="form-grid">
-
                         <div class="form-group">
-                            <label for="FirstName">Собствено име</label>
-                            <input type="text"
-                                   id="FirstName"
-                                   name="FirstName"
-                                   value="@Model.FirstName"
-                                   required />
+                            <label asp-for="FirstName">Собствено име</label>
+                            <input asp-for="FirstName" />
+                            <span asp-validation-for="FirstName"></span>
                         </div>
 
                         <div class="form-group">
-                            <label for="LastName">Фамилия</label>
-                            <input type="text"
-                                   id="LastName"
-                                   name="LastName"
-                                   value="@Model.LastName"
-                                   required />
+                            <label asp-for="LastName">Фамилия</label>
+                            <input asp-for="LastName" />
+                            <span asp-validation-for="LastName"></span>
                         </div>
 
                         <div class="form-group full">
-                            <label for="Email">Имейл</label>
-                            <input type="email"
-                                   id="Email"
-                                   name="Email"
-                                   value="@Model.Email"
-                                   required />
+                            <label asp-for="Email">Имейл</label>
+                            <input asp-for="Email" />
+                            <span asp-validation-for="Email"></span>
                         </div>
 
                         <div class="form-group">
-                            <label for="Role">Роля</label>
-                            <select id="Role" name="Role">
-                                <option value="User"
-                                        selected="@(Model.Role == "User")">
-                                    Потребител
-                                </option>
-
-                                <option value="Administrator"
-                                        selected="@(Model.Role == "Administrator")">
-                                    Администратор
-                                </option>
+                            <label asp-for="Role">Роля</label>
+                            <select asp-for="Role">
+                                <option value="User">Потребител</option>
+                                <option value="Administrator">Администратор</option>
                             </select>
+                            <span asp-validation-for="Role"></span>
                         </div>
-
                     </div>
 
                     <div id="doctorSection">
-
                         <div class="section-title" style="margin-top:30px;">
                             Лекарски данни
                         </div>
 
                         <div id="doctorFields" class="form-grid">
-
                             <div class="form-group">
-                                <label for="Uin">УИН</label>
-                                <input type="text"
-                                       id="Uin"
-                                       name="Uin"
-                                       value="@Model.Uin" />
+                                <label asp-for="Uin">УИН</label>
+                                <input asp-for="Uin" />
+                                <span asp-validation-for="Uin"></span>
                             </div>
 
                             <div class="form-group">
-                                <label for="CodSpec">Код специалност</label>
-                                <input type="text"
-                                       id="CodSpec"
-                                       name="CodSpec"
-                                       value="@Model.CodSpec" />
+                                <label asp-for="CodSpec">Код специалност</label>
+                                <input asp-for="CodSpec" />
+                                <span asp-validation-for="CodSpec"></span>
                             </div>
 
                             <div class="form-group full">
-                                <label for="Address">Адрес</label>
-                                <input type="text"
-                                       id="Address"
-                                       name="Address"
-                                       value="@Model.Address" />
+                                <label asp-for="Address">Адрес</label>
+                                <input asp-for="Address" />
+                                <span asp-validation-for="Address"></span>
                             </div>
-
                         </div>
                     </div>
 
@@ -433,60 +412,66 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="Password">Нова парола</label>
+                        <label asp-for="Password">Нова парола</label>
 
-                        <input type="password"
-                               id="Password"
-                               name="Password"
-                               autocomplete="new-password" />
+                        <input asp-for="Password"
+                               type="password"
+                               autocomplete="new-password"
+                               minlength="6"
+                               data-val="true"
+                               data-val-length="Паролата трябва да е поне 6 символа."
+                               data-val-length-min="6" />
+
+                        <span asp-validation-for="Password"></span>
 
                         <div class="help">
                             Оставете празно, ако не желаете да променяте паролата.
+                            Ако въведете нова парола, тя трябва да е поне 6 символа.
                         </div>
                     </div>
 
                     <div class="buttons">
-
                         <button type="submit" class="btn btn-primary">
                             Запази промените
                         </button>
 
-                        <a href="/Admin/Users"
-                           class="btn btn-secondary">
+                        <a href="/Admin/UsersView" class="btn btn-secondary">
                             Отказ
                         </a>
-
                     </div>
-
                 </form>
-
             </div>
 
             <div class="footer">
                 Clinic Management System &copy; @DateTime.Now.Year
             </div>
-
         </main>
     </div>
 
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
     <script>
-        const roleSelect = document.getElementById("Role");
-        const doctorSection = document.getElementById("doctorSection");
-        const doctorFields = document.getElementById("doctorFields");
+        $(function () {
+            const roleSelect = document.getElementById("Role");
+            const doctorSection = document.getElementById("doctorSection");
+            const doctorFields = document.getElementById("doctorFields");
 
-        function toggleDoctorFields() {
-            const isDoctor = roleSelect.value === "User";
+            function toggleDoctorFields() {
+                const isDoctor = roleSelect.value === "User";
 
-            doctorSection.style.display = isDoctor ? "block" : "none";
+                doctorSection.style.display = isDoctor ? "block" : "none";
 
-            doctorFields.querySelectorAll("input").forEach(input => {
-                input.disabled = !isDoctor;
-            });
-        }
+                doctorFields.querySelectorAll("input").forEach(input => {
+                    input.disabled = !isDoctor;
+                });
+            }
 
-        roleSelect.addEventListener("change", toggleDoctorFields);
-        toggleDoctorFields();
+            roleSelect.addEventListener("change", toggleDoctorFields);
+
+            toggleDoctorFields();
+        });
     </script>
-
 </body>
 </html>
