@@ -157,14 +157,19 @@ builder.Services.AddScoped<IRecipeService, RecipeService>();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
 
 
+
 var app = builder.Build();
 
 // Seed Identity roles
 await IdentitySeeder.SeedAsync(app.Services);
-
 await ClinicDataSeeder.SeedAsync(app.Services);
 
-// Middleware
+// Глобална обработка на необработени изключения
+app.UseExceptionHandler("/Error/500");
+
+// Обработка на HTTP статус кодове: 404, 403 и други
+app.UseStatusCodePagesWithReExecute("/Error/{0}");
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -172,6 +177,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
+
+app.UseRouting();
 
 app.UseCors("ReactPolicy");
 
