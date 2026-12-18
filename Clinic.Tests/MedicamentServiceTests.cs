@@ -60,7 +60,7 @@ public class MedicamentServiceTests
     public async Task GetPagedAsync_ClampsPageAndPageSize()
     {
         using var db = new TestDbFactory();
-        var result = await new MedicamentService(db.Context).GetPagedAsync(0, 500);
+        var result = await new MedicamentService(db.Context).GetPagedAsync(0, 500 , null);
         Assert.Equal(1, result.Page); Assert.Equal(100, result.PageSize);
     }
 }

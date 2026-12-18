@@ -42,7 +42,7 @@ public class MedicamentService : IMedicamentService
         if (!string.IsNullOrWhiteSpace(search))
         {
             search = search.Trim();
-            query = query.Where(m => m.Name.Contains(search));
+            query = query.Where(m =>m.Name.ToLower().Contains(search.ToLower()));
         }
 
         var totalCount = await query.CountAsync();

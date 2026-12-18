@@ -1,4 +1,3 @@
-
 import { Button, Form, Modal } from 'react-bootstrap';
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -13,7 +12,7 @@ function CreateEditSheduleModal({
     setFormData,
     handleAddOrEdit,
     patients,
-    doctors
+    currentDoctorName
 }) {
 
     const handleClose = () => {
@@ -33,7 +32,6 @@ function CreateEditSheduleModal({
         if (
             !formData.date ||
             !formData.patientId ||
-            !formData.doctorId ||
             !formData.notes?.trim()
         ) {
             Swal.fire({
@@ -57,7 +55,6 @@ function CreateEditSheduleModal({
 
             <Modal.Body>
                 <Form>
-
                     <Form.Group className="mb-3">
                         <Form.Label>Дата</Form.Label>
                         <br />
@@ -93,23 +90,7 @@ function CreateEditSheduleModal({
                         </Form.Control>
                     </Form.Group>
 
-                    <Form.Group className="mb-3" controlId="doctorId">
-                        <Form.Label>Доктор</Form.Label>
-
-                        <Form.Control
-                            as="select"
-                            value={formData.doctorId}
-                            onChange={handleInputChange}
-                        >
-                            <option value="">Избери доктор</option>
-
-                            {doctors.map((doctor) => (
-                                <option key={doctor.id} value={doctor.id}>
-                                    {doctor.name}
-                                </option>
-                            ))}
-                        </Form.Control>
-                    </Form.Group>
+                
 
                     <Form.Group className="mb-3">
                         <Form.Label>Забележки</Form.Label>
@@ -146,7 +127,6 @@ function CreateEditSheduleModal({
                             />
                         </div>
                     </Form.Group>
-
                 </Form>
             </Modal.Body>
 

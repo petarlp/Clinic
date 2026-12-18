@@ -1,4 +1,5 @@
-﻿using Clinic.API.Data;
+﻿
+using Clinic.API.Data;
 using Clinic.API.Models;
 using Clinic.API.Models.DTOs.Schedules;
 using Clinic.API.Services.Interfaces;
@@ -58,21 +59,24 @@ public class ScheduleService : IScheduleService
     public async Task<ScheduleResponse?> CreateAsync(
         CreateScheduleRequest request, string ownerId)
     {
+        var doctor = await _context.Doctors
+            .FirstOrDefaultAsync(d => d.OwnerId == ownerId);
+
+        if (doctor == null)
+            return null;
+
         var patientExists = await _context.Patients
             .AnyAsync(p => p.Id == request.PatientId && p.OwnerId == ownerId);
 
-        var doctorExists = await _context.Doctors
-            .AnyAsync(d => d.Id == request.DoctorId && d.OwnerId == ownerId);
-
-        if (!patientExists || !doctorExists)
+        if (!patientExists)
             return null;
 
         var schedule = new Schedule
         {
             Date = request.Date,
             PatientId = request.PatientId,
-            DoctorId = request.DoctorId,
-            Notes = request.Notes,
+            DoctorId = doctor.Id,
+            Notes = request.Notes?.Trim(),
             OwnerId = ownerId
         };
 
@@ -94,16 +98,19 @@ public class ScheduleService : IScheduleService
         var patientExists = await _context.Patients
             .AnyAsync(p => p.Id == request.PatientId && p.OwnerId == ownerId);
 
-        var doctorExists = await _context.Doctors
-            .AnyAsync(d => d.Id == request.DoctorId && d.OwnerId == ownerId);
+        if (!patientExists)
+            return null;
 
-        if (!patientExists || !doctorExists)
+        var doctor = await _context.Doctors
+            .FirstOrDefaultAsync(d => d.OwnerId == ownerId);
+
+        if (doctor == null)
             return null;
 
         schedule.Date = request.Date;
         schedule.PatientId = request.PatientId;
-        schedule.DoctorId = request.DoctorId;
-        schedule.Notes = request.Notes;
+        schedule.DoctorId = doctor.Id;
+        schedule.Notes = request.Notes?.Trim();
 
         await _context.SaveChangesAsync();
 

@@ -46,8 +46,8 @@ public class MkbService : IMkbService
             search = search.Trim();
 
             query = query.Where(m =>
-                m.Code.Contains(search) ||
-                m.Text.Contains(search));
+                m.Code.ToLower().Contains(search.ToLower()) ||
+                m.Text.ToLower().Contains(search.ToLower()));
         }
 
         var totalCount = await query.CountAsync();
